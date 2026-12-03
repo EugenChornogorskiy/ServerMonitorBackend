@@ -6,12 +6,17 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import server.monitor.backend.client.TaskController;
 import server.monitor.backend.db.purchases.PurchaseRepository;
 import server.monitor.backend.db.users.UserRepository;
 import server.monitor.backend.player.Players;
+import server.monitor.backend.security.KeycloakOidcUserService;
+import server.monitor.backend.security.SecurityConfig;
 import server.monitor.backend.task.Task;
 import server.monitor.backend.task.TaskManager;
 
@@ -19,18 +24,20 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(TaskController.class)
-@Import({Printer.class, TaskManager.class})
+@Import({Printer.class, TaskManager.class, SecurityConfig.class})
 class TaskControllerTest {
 
     @MockitoBean
     private UserRepository userRepository;
 
-    @MockitoBean
-    private PurchaseRepository purchaseRepository;
+    @Autowired
+    private TaskManager taskManager;
 
     @MockitoBean
     private Players players;
@@ -38,8 +45,14 @@ class TaskControllerTest {
     @Autowired
     private MockMvc mvc;
 
-    @Autowired
-    private TaskManager taskManager;
+    @MockitoBean
+    ClientRegistrationRepository clientRegistrationRepository;
+
+    @MockitoBean
+    JwtDecoder jwtDecoder;
+
+    @MockitoBean
+    KeycloakOidcUserService keycloakOidcUserService;
 
     @BeforeEach
     void resetTasks() {
@@ -56,7 +69,8 @@ class TaskControllerTest {
             }
             """;
 
-        mvc.perform(post("/api/task/set")
+        mvc.perform(post("/task/set")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isOk());
@@ -79,7 +93,8 @@ class TaskControllerTest {
             }
             """;
 
-        mvc.perform(post("/api/task/set")
+        mvc.perform(post("/task/set")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isOk());
@@ -91,7 +106,7 @@ class TaskControllerTest {
     }
     @Test
     void acceptsTaskStatus() throws Exception {
-        taskManager.addTask(new TaskController.TaskRecieved("KICK",UUID.fromString("ebeb55c1-bc68-4a92-8eda-3bedeaa6e672"),Map.of()));
+        taskManager.addTask(new TaskController.TaskReceived(Task.Type.KICK,UUID.fromString("ebeb55c1-bc68-4a92-8eda-3bedeaa6e672"),Map.of()));
         Task saved = taskManager.getTasks().values().iterator().next();
 
         String json = """
@@ -101,10 +116,33 @@ class TaskControllerTest {
         }
         """.formatted(saved.id());
 
-        mvc.perform(post("/api/task/status")
+        mvc.perform(post("/task/status")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_PLUGIN")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isOk());
+
+        assertEquals(0, taskManager.getTasks().size());
+    }
+    @Test
+    void giveTaskWithoutArguments() throws Exception {
+        String json = """
+            {
+              "type": "GIVE",
+              "player_id": "ebeb55c1-bc68-4a92-8eda-3bedeaa6e672",
+              "arguments": {}
+            }
+            """;
+
+        mvc.perform(post("/task/set")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andDo(print())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.arguments").exists())
+        ;
 
         assertEquals(0, taskManager.getTasks().size());
     }

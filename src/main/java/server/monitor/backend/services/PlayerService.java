@@ -7,6 +7,7 @@ import org.springframework.web.server.ResponseStatusException;
 import server.monitor.backend.client.PlayerController;
 import server.monitor.backend.db.users.User;
 import server.monitor.backend.db.users.UserRepository;
+import server.monitor.backend.validation.ApiErrors;
 
 import java.util.Optional;
 
@@ -24,7 +25,7 @@ public class PlayerService {
             userRepository.save(user.get());
         }
         else{
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND,"User not found");
+            throw  new ApiErrors.NotFoundException("Player not found");
         }
     }
 }

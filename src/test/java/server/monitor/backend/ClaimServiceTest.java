@@ -9,8 +9,6 @@ import server.monitor.backend.client.PurchaseController;
 import server.monitor.backend.db.privileges.Privilege;
 import server.monitor.backend.db.productItems.ProductItem;
 import server.monitor.backend.db.productPrivilege.ProductPrivilege;
-import server.monitor.backend.services.ClaimRequest;
-import server.monitor.backend.services.ClaimResponse;
 import server.monitor.backend.db.items.Item;
 import server.monitor.backend.db.products.Product;
 import server.monitor.backend.db.purchases.Purchase;
@@ -18,6 +16,7 @@ import server.monitor.backend.db.purchases.PurchaseRepository;
 import server.monitor.backend.db.users.User;
 import server.monitor.backend.db.users.UserRepository;
 import server.monitor.backend.services.ClaimService;
+import server.monitor.backend.validation.ApiErrors;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -55,35 +54,33 @@ public class ClaimServiceTest {
     @Test
     void playerNotLinked() {
         when(userRepository.findByPlayerId(user.getPlayerId())).thenReturn(Optional.empty());
-        ClaimRequest claimRequest = new ClaimRequest(user.getPlayerId(),"code");
-        ResponseStatusException ex = assertThrows(
-                ResponseStatusException.class,
+        ClaimService.ClaimRequest claimRequest = new ClaimService.ClaimRequest(user.getPlayerId(),"code");
+        ApiErrors.NotFoundException ex = assertThrows(
+                ApiErrors.NotFoundException.class,
                 () -> claimService.claim(claimRequest)
         );
 
-        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
-        assertEquals("Player is not linked", ex.getReason());
+        assertEquals("Player is not linked", ex.getMessage());
     }
     @Test
     void purchaseNotFound() {
         when(userRepository.findByPlayerId(user.getPlayerId())).thenReturn(Optional.of(user));
         when(purchaseRepository.findByUserIdAndCode(1L,"code")).thenReturn(Optional.empty());
-        ClaimRequest claimRequest = new ClaimRequest(user.getPlayerId(),"code");
+        ClaimService.ClaimRequest claimRequest = new ClaimService.ClaimRequest(user.getPlayerId(),"code");
 
-        ResponseStatusException ex = assertThrows(
-                ResponseStatusException.class,
+        ApiErrors.NotFoundException ex = assertThrows(
+                ApiErrors.NotFoundException.class,
                 () -> claimService.claim(claimRequest)
         );
 
-        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
-        assertEquals("Purchase not found", ex.getReason());
+        assertEquals("Purchase not found", ex.getMessage());
     }
     @Test
     void purchaseAlreadyClosed() {
         Purchase purchase = new Purchase(1L,user,product, Purchase.PurchaseStatus.CLOSED, Instant.now(),Instant.now().minus(10, ChronoUnit.MINUTES),null,"code");
         when(userRepository.findByPlayerId(user.getPlayerId())).thenReturn(Optional.of(user));
         when(purchaseRepository.findByUserIdAndCode(1L,"code")).thenReturn(Optional.of(purchase));
-        ClaimRequest claimRequest = new ClaimRequest(user.getPlayerId(),"code");
+        ClaimService.ClaimRequest claimRequest = new ClaimService.ClaimRequest(user.getPlayerId(),"code");
 
         ResponseStatusException ex = assertThrows(
                 ResponseStatusException.class,
@@ -98,7 +95,7 @@ public class ClaimServiceTest {
         Purchase purchase = new Purchase(1L,user,product, Purchase.PurchaseStatus.CLAIMED, Instant.now(),Instant.now().minus(10, ChronoUnit.MINUTES),null,"code");
         when(userRepository.findByPlayerId(user.getPlayerId())).thenReturn(Optional.of(user));
         when(purchaseRepository.findByUserIdAndCode(1L,"code")).thenReturn(Optional.of(purchase));
-        ClaimRequest claimRequest = new ClaimRequest(user.getPlayerId(),"code");
+        ClaimService.ClaimRequest claimRequest = new ClaimService.ClaimRequest(user.getPlayerId(),"code");
 
         ResponseStatusException ex = assertThrows(
                 ResponseStatusException.class,
@@ -113,10 +110,10 @@ public class ClaimServiceTest {
         Purchase purchase = new Purchase(1L,user,product, Purchase.PurchaseStatus.CLAIMED, Instant.now().minus(5, ChronoUnit.MINUTES),Instant.now().minus(10, ChronoUnit.MINUTES),null,"code");
         when(userRepository.findByPlayerId(user.getPlayerId())).thenReturn(Optional.of(user));
         when(purchaseRepository.findByUserIdAndCode(1L,"code")).thenReturn(Optional.of(purchase));
-        ClaimRequest claimRequest = new ClaimRequest(user.getPlayerId(),"code");
+        ClaimService.ClaimRequest claimRequest = new ClaimService.ClaimRequest(user.getPlayerId(),"code");
 
 
-        ClaimResponse claimResponse = claimService.claim(claimRequest) ;
+        ClaimService.ClaimResponse claimResponse = claimService.claim(claimRequest) ;
 
         assertEquals(List.of(new ClaimService.ItemToSend(item.getMaterial(),productItem.getAmount())),claimResponse.items() );
         assertEquals(1L,claimResponse.id() );
@@ -127,10 +124,10 @@ public class ClaimServiceTest {
         Purchase purchase = new Purchase(1L,user,product, Purchase.PurchaseStatus.CLAIMED, null,Instant.now().minus(10, ChronoUnit.MINUTES),null,"code");
         when(userRepository.findByPlayerId(user.getPlayerId())).thenReturn(Optional.of(user));
         when(purchaseRepository.findByUserIdAndCode(1L,"code")).thenReturn(Optional.of(purchase));
-        ClaimRequest claimRequest = new ClaimRequest(user.getPlayerId(),"code");
+        ClaimService.ClaimRequest claimRequest = new ClaimService.ClaimRequest(user.getPlayerId(),"code");
 
 
-        ClaimResponse claimResponse = claimService.claim(claimRequest) ;
+        ClaimService.ClaimResponse claimResponse = claimService.claim(claimRequest) ;
 
         assertEquals(List.of(new ClaimService.ItemToSend(item.getMaterial(),productItem.getAmount())),claimResponse.items() );
         assertEquals(1L,claimResponse.id() );
@@ -141,10 +138,10 @@ public class ClaimServiceTest {
         Purchase purchase = new Purchase(1L,user,product, Purchase.PurchaseStatus.OPEN, null,Instant.now().minus(10, ChronoUnit.MINUTES),null,"code");
         when(userRepository.findByPlayerId(user.getPlayerId())).thenReturn(Optional.of(user));
         when(purchaseRepository.findByUserIdAndCode(1L,"code")).thenReturn(Optional.of(purchase));
-        ClaimRequest claimRequest = new ClaimRequest(user.getPlayerId(),"code");
+        ClaimService.ClaimRequest claimRequest = new ClaimService.ClaimRequest(user.getPlayerId(),"code");
 
 
-        ClaimResponse claimResponse = claimService.claim(claimRequest) ;
+        ClaimService.ClaimResponse claimResponse = claimService.claim(claimRequest) ;
 
         assertEquals(List.of(new ClaimService.ItemToSend(item.getMaterial(),productItem.getAmount())),claimResponse.items() );
         assertEquals(1L,claimResponse.id() );
@@ -153,21 +150,20 @@ public class ClaimServiceTest {
     @Test
     void closePurchaseNotFound() {
         when(purchaseRepository.findById(1L)).thenReturn(Optional.empty());
-        PurchaseController.ClosePurchase closePurchase = new PurchaseController.ClosePurchase(PurchaseController.ClosePurchase.CloseStatus.SUCCESS,1L);
+        PurchaseController.ClosePurchase closePurchase = new PurchaseController.ClosePurchase(1L,PurchaseController.ClosePurchase.CloseStatus.SUCCESS);
 
-        ResponseStatusException ex = assertThrows(
-                ResponseStatusException.class,
+        ApiErrors.NotFoundException ex = assertThrows(
+                ApiErrors.NotFoundException.class,
                 () -> claimService.close(closePurchase)
         );
 
-        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
-        assertEquals("Purchase not found", ex.getReason());
+        assertEquals("Purchase not found", ex.getMessage());
     }
     @Test
     void closePurchaseStatusFailed() {
         Purchase purchase = new Purchase(1L,user,product, Purchase.PurchaseStatus.CLAIMED, null,Instant.now().minus(10, ChronoUnit.MINUTES),null,"code");
         when(purchaseRepository.findById(1L)).thenReturn(Optional.of(purchase));
-        PurchaseController.ClosePurchase closePurchase = new PurchaseController.ClosePurchase(PurchaseController.ClosePurchase.CloseStatus.FAILURE,1L);
+        PurchaseController.ClosePurchase closePurchase = new PurchaseController.ClosePurchase(1L,PurchaseController.ClosePurchase.CloseStatus.FAILURE);
         claimService.close(closePurchase);
         assertEquals(Purchase.PurchaseStatus.OPEN,purchase.getStatus());
     }
@@ -175,7 +171,7 @@ public class ClaimServiceTest {
     void closePurchaseStatusSuccess() {
         Purchase purchase = new Purchase(1L,user,product, Purchase.PurchaseStatus.CLAIMED, null,Instant.now().minus(10, ChronoUnit.MINUTES),null,"code");
         when(purchaseRepository.findById(1L)).thenReturn(Optional.of(purchase));
-        PurchaseController.ClosePurchase closePurchase = new PurchaseController.ClosePurchase(PurchaseController.ClosePurchase.CloseStatus.SUCCESS,1L);
+        PurchaseController.ClosePurchase closePurchase = new PurchaseController.ClosePurchase(1L,PurchaseController.ClosePurchase.CloseStatus.SUCCESS);
         claimService.close(closePurchase);
         assertEquals(Purchase.PurchaseStatus.CLOSED,purchase.getStatus());
     }

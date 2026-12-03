@@ -11,10 +11,12 @@ import server.monitor.backend.db.purchases.Purchase;
 import server.monitor.backend.db.purchases.PurchaseRepository;
 import server.monitor.backend.db.users.User;
 import server.monitor.backend.db.users.UserRepository;
+import server.monitor.backend.validation.ApiErrors;
 
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @Transactional
@@ -29,9 +31,9 @@ public class ClaimService {
     }
     public ClaimResponse claim(ClaimRequest claimRequest) {
         User user = userRepository.findByPlayerId(claimRequest.player_uuid())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Player is not linked"));
+                .orElseThrow(() -> new ApiErrors.NotFoundException("Player is not linked"));
         Purchase purchase = purchaseRepository.findByUserIdAndCode(user.getId(),claimRequest.code())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Purchase not found"));
+                .orElseThrow(() -> new ApiErrors.NotFoundException("Purchase not found"));
 
         if (purchase.getStatus() == Purchase.PurchaseStatus.CLOSED) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Purchase already claimed or delivered");
@@ -53,11 +55,11 @@ public class ClaimService {
 
         purchase.setClaimed_at(Instant.now());
         purchaseRepository.save(purchase);
-        return new ClaimResponse(purchase.getId(),items, privileges);
+        return new ClaimResponse(purchase.getId(), items, privileges);
     }
     public void close(PurchaseController.ClosePurchase closePurchase) {
         Purchase purchase = purchaseRepository.findById(closePurchase.id())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Purchase not found"));
+                .orElseThrow(() -> new ApiErrors.NotFoundException("Purchase not found"));
 
         if (closePurchase.status() == PurchaseController.ClosePurchase.CloseStatus.SUCCESS) {
             purchase.setStatus(Purchase.PurchaseStatus.CLOSED);
@@ -71,4 +73,6 @@ public class ClaimService {
     public record PrivilegeToSend(Privilege.PrivilegeType type, Duration duration) {
 
     }
+    public record ClaimRequest(UUID player_uuid, String code) {}
+    public record ClaimResponse(Long id, List<ClaimService.ItemToSend> items, List<ClaimService.PrivilegeToSend> privilege) {}
 }

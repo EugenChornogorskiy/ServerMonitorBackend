@@ -5,6 +5,8 @@ import org.junit.jupiter.api.Test;
 
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -13,6 +15,9 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.server.ResponseStatusException;
@@ -21,22 +26,25 @@ import server.monitor.backend.db.purchases.PurchaseRepository;
 import server.monitor.backend.db.users.User;
 import server.monitor.backend.db.users.UserRepository;
 import server.monitor.backend.player.Players;
+import server.monitor.backend.security.KeycloakOidcUserService;
+import server.monitor.backend.security.SecurityConfig;
 import server.monitor.backend.services.PlayerService;
 import server.monitor.backend.task.TaskManager;
+import server.monitor.backend.validation.ApiErrors;
 
 import java.util.Optional;
 import java.util.UUID;
 
 
 @WebMvcTest(PlayerController.class)
-@Import({Printer.class, TaskManager.class})
+@Import({Printer.class, TaskManager.class, SecurityConfig.class})
 class PlayerControllerTest {
 
     @MockitoBean
     private UserRepository userRepository;
 
-    @MockitoBean
-    private PurchaseRepository purchaseRepository;
+    @Autowired
+    private TaskManager taskManager;
 
     @MockitoBean
     private PlayerService playerService;
@@ -47,8 +55,15 @@ class PlayerControllerTest {
     @Autowired
     private MockMvc mvc;
 
-    @Autowired
-    private TaskManager taskManager;
+    @MockitoBean
+    ClientRegistrationRepository clientRegistrationRepository;
+
+    @MockitoBean
+    JwtDecoder jwtDecoder;
+
+    @MockitoBean
+    KeycloakOidcUserService keycloakOidcUserService;
+
 
     @BeforeEach
     void resetTasks() {
@@ -58,20 +73,23 @@ class PlayerControllerTest {
     @Test
     void acceptsPlayers() throws Exception {
         String json = """
-                {
-                  "ebeb55c1-bc68-4a92-8eda-3bedeaa6e676": {
-                    "id": "ebeb55c1-bc68-4a92-8eda-3bedeaa6e676",
-                    "nickname": "Riven1777",
-                    "joinTime": "2026-11-06T19:35:19",
-                    "position": {"x": 1.38, "y": 76.0, "z": 11.47},
-                    "inventory": [{"position": 0, "material": "OAK_LOG", "amount": 1}],
-                    "kills": 0,
-                    "deaths": 1
-                  }
-                }
+                    {
+                        "players": {
+                          "ebeb55c1-bc68-4a92-8eda-3bedeaa6e676": {
+                            "id": "ebeb55c1-bc68-4a92-8eda-3bedeaa6e676",
+                            "nickname": "Riven1777",
+                            "joinTime": "2026-11-06T19:35:19",
+                            "position": {"x": 1.38, "y": 76.0, "z": 11.47},
+                            "inventory": [{"position": 0, "material": "OAK_LOG", "amount": 1}],
+                            "kills": 0,
+                            "deaths": 1
+                          }
+                        }
+                    }
                 """;
 
-        mvc.perform(post("/api/player/set")
+        mvc.perform(post("/player/set")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_PLUGIN")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isOk());
@@ -87,9 +105,10 @@ class PlayerControllerTest {
                 }
                 """;
 
-        doThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"))
+        doThrow(new ApiErrors.NotFoundException("User not found"))
                 .when(playerService).authorizePlayer(new PlayerController.AuthorizePlayer(UUID.fromString("ebeb55c1-bc68-4a92-8eda-3bedeaa6e676"),"1111"));
-        mvc.perform(post("/api/player/authorize")
+        mvc.perform(post("/player/authorize")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_PLUGIN")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isNotFound());
@@ -104,7 +123,8 @@ class PlayerControllerTest {
                 }
                 """;
         when(userRepository.findByCode("1111")).thenReturn(Optional.of(new User(1L, UUID.fromString("ebeb55c1-bc68-4a92-8eda-3bedeaa6e676"),0L,"Riven","email","1111")));
-        mvc.perform(post("/api/player/authorize")
+        mvc.perform(post("/player/authorize")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_PLUGIN")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isOk());

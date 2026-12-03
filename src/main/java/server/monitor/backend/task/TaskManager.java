@@ -10,9 +10,9 @@ import java.util.concurrent.ConcurrentHashMap;
 @Component
 public class TaskManager {
     private final Map<UUID,Task> tasks = new ConcurrentHashMap<>();
-    public void addTask(TaskController.TaskRecieved taskRecieved) {
+    public void addTask(TaskController.TaskReceived taskRecieved) {
         UUID id = UUID.randomUUID();
-        tasks.put(id,new Task(Task.Type.valueOf(taskRecieved.type()),id,taskRecieved.player_id(),taskRecieved.arguments()));
+        tasks.put(id,new Task(taskRecieved.type(),id,taskRecieved.player_id(),taskRecieved.arguments()));
     }
     public Map<UUID,Task> getTasks() {
         return Map.copyOf(tasks);

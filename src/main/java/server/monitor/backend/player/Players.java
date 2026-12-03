@@ -2,6 +2,7 @@ package server.monitor.backend.player;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import server.monitor.backend.client.PlayerController;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -19,8 +20,8 @@ public class Players {
         return isAlive() ?  List.copyOf(players) : List.of();
     }
 
-    public void convert(Map<UUID, Player> body) {
-        players = List.copyOf(body.values());
+    public void convert(PlayerController.SetPlayers body) {
+        players = List.copyOf(body.players().values());
         lastUpdate = Instant.now();
     }
     private boolean isAlive() {

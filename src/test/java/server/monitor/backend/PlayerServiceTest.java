@@ -8,6 +8,7 @@ import server.monitor.backend.client.PlayerController;
 import server.monitor.backend.db.users.User;
 import server.monitor.backend.db.users.UserRepository;
 import server.monitor.backend.services.PlayerService;
+import server.monitor.backend.validation.ApiErrors;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -29,11 +30,11 @@ public class PlayerServiceTest {
         UUID id = UUID.randomUUID();
         when(userRepository.findByCode("1111")).thenReturn(Optional.empty());
 
-        ResponseStatusException ex = assertThrows(ResponseStatusException.class, () ->
+        ApiErrors.NotFoundException ex = assertThrows(ApiErrors.NotFoundException.class, () ->
                 playerService.authorizePlayer(new PlayerController.AuthorizePlayer(id, "1111"))
         );
 
-        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+        assertEquals("Player not found", ex.getMessage());
     }
     @Test
     void authorizePlayer() {

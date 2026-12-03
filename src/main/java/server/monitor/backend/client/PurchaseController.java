@@ -1,16 +1,17 @@
 package server.monitor.backend.client;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.web.bind.annotation.*;
 import server.monitor.backend.Printer;
-import server.monitor.backend.services.ClaimRequest;
-import server.monitor.backend.services.ClaimResponse;
 import server.monitor.backend.services.ClaimService;
 import server.monitor.backend.task.TaskManager;
 
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/purchase")
+@RequestMapping("/purchase")
 public class PurchaseController {
     public Printer printer;
     public TaskManager taskManager;
@@ -22,16 +23,16 @@ public class PurchaseController {
     }
 
     @GetMapping("/get")
-    public ClaimResponse getPurchase(@RequestParam UUID id, @RequestParam String code) {
+    public ClaimService.ClaimResponse getPurchase(@Valid @RequestParam @NotNull UUID id, @RequestParam @NotBlank String code) {
         System.out.println("GET PURCHASE RECEIVED, id: " + id + ", code: " + code);
-        return claimService.claim(new ClaimRequest(id, code));
+        return claimService.claim(new ClaimService.ClaimRequest(id, code));
     }
     @PostMapping("/close")
-    public void closePurchase(@RequestBody ClosePurchase body) {
+    public void closePurchase(@Valid @RequestBody ClosePurchase body) {
         System.out.println("CLAIM CLOSE RECEIVED, body: " + body.toString());
         claimService.close(body);
     }
-    public record ClosePurchase(CloseStatus status, Long id){
+    public record ClosePurchase(@NotNull Long id, @NotNull CloseStatus status){
         public enum CloseStatus {
             SUCCESS,
             FAILURE

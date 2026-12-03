@@ -9,11 +9,15 @@ spring:
     url: jdbc:postgresql://localhost:5432/ServerMonitor
     username: postgres
     password: 1777
-logging:
   level:
     root: warn
     org.springframework.boot.web.embedded.tomcat: info
     server.monitor.backend: info
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8180/realms/myrealm
 server-monitor:
     http-key: "mykey"
     ttl: 30
