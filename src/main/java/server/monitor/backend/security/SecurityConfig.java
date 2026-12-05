@@ -44,8 +44,7 @@ public class SecurityConfig {
     @Order(2)
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http,ClientRegistrationRepository clients) throws Exception {
-        http.sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth
+        http.authorizeHttpRequests(auth -> auth
                         .requestMatchers("/auth/**").permitAll()
                         .requestMatchers("/task/set").hasRole("ADMIN")
                         .anyRequest().authenticated()

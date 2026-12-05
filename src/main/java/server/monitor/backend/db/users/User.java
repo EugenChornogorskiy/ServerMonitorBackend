@@ -20,6 +20,7 @@ public class User {
     private Long money_spend;
     private String username;
     private String email;
+    @Column(nullable = false, unique = true, length = 8)
     private String code;
 
     public User(Long id, UUID playerId, Long money_spend, String username, String email, String code) {

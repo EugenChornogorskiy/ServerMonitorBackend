@@ -21,7 +21,7 @@ import static org.mockito.Mockito.when;
 public class PlayerServiceTest {
 
     private final UserRepository userRepository = Mockito.mock(UserRepository.class);
-    private final PlayerService playerService = new PlayerService(userRepository);
+    private final PlayerService playerService = new PlayerService(userRepository,30);
     private final User user = new User(1L,null,0L,"Riven","player@email.com","1111");
 
 

@@ -8,6 +8,5 @@ import server.monitor.backend.db.purchases.Purchase;
 import java.util.Optional;
 
 public interface PrivilegeRepository extends JpaRepository<Privilege, Long> {
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    Optional<Purchase> findByUserIdAndCode(long id, String code);
+    Optional<Privilege> findById(long id);
 }

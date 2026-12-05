@@ -12,9 +12,9 @@ public class Privilege {
     private Long id;
     private String name;
     private String description;
-    private PrivilegeType type;
+    private String type;
 
-    public Privilege(Long id, String name, String description, PrivilegeType type) {
+    public Privilege(Long id, String name, String description, String type) {
         this.id = id;
         this.name = name;
         this.description = description;
@@ -37,11 +37,11 @@ public class Privilege {
         this.name = name;
     }
 
-    public PrivilegeType getType() {
+    public String getType() {
         return type;
     }
 
-    public void setType(PrivilegeType type) {
+    public void setType(String type) {
         this.type = type;
     }
 
@@ -53,10 +53,5 @@ public class Privilege {
         this.description = description;
     }
 
-    public enum PrivilegeType {
-        NONE,
-        PREMIUM,
-        GOD,
-        ADMIN
-    }
+
 }

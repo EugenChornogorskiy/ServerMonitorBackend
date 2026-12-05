@@ -8,10 +8,11 @@ import server.monitor.backend.db.products.Product;
 import java.io.Serializable;
 import java.time.Duration;
 import java.time.Instant;
-
+@Entity
+@Table(name = "product_privilege")
 public class ProductPrivilege {
     @EmbeddedId
-    private ProductItem.Key id;
+    private ProductPrivilege.Key id;
     @ManyToOne(fetch = FetchType.LAZY) @MapsId("productId")
     private Product product;
     @ManyToOne(fetch = FetchType.LAZY) @MapsId("privilegeId")
@@ -19,20 +20,20 @@ public class ProductPrivilege {
     private Duration durationDays;
 
     @Embeddable
-    public record Key(Long productId, Long itemId) implements Serializable {}
+    public record Key(Long productId, Long privilegeId) implements Serializable {}
 
-    public ProductPrivilege(Duration durationDays, Privilege privilege, Product product, ProductItem.Key id) {
+    public ProductPrivilege(ProductPrivilege.Key id, Privilege privilege, Product product, Duration durationDays) {
         this.durationDays = durationDays;
         this.privilege = privilege;
         this.product = product;
         this.id = id;
     }
 
-    public ProductItem.Key getId() {
+    public ProductPrivilege.Key getId() {
         return id;
     }
 
-    public void setId(ProductItem.Key id) {
+    public void setId(ProductPrivilege.Key id) {
         this.id = id;
     }
 

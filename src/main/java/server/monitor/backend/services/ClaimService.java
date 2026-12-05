@@ -54,6 +54,7 @@ public class ClaimService {
                 .toList();
 
         purchase.setClaimed_at(Instant.now());
+        purchase.setStatus(Purchase.PurchaseStatus.CLAIMED);
         purchaseRepository.save(purchase);
         return new ClaimResponse(purchase.getId(), items, privileges);
     }
@@ -61,7 +62,7 @@ public class ClaimService {
         Purchase purchase = purchaseRepository.findById(closePurchase.id())
                 .orElseThrow(() -> new ApiErrors.NotFoundException("Purchase not found"));
 
-        if (closePurchase.status() == PurchaseController.ClosePurchase.CloseStatus.SUCCESS) {
+        if (closePurchase.status() == PurchaseController.ClosePurchase.CloseStatus.SUCCESS && purchase.getStatus() == Purchase.PurchaseStatus.CLAIMED) {
             purchase.setStatus(Purchase.PurchaseStatus.CLOSED);
             purchase.setClosed_at(Instant.now());
         }
@@ -70,7 +71,7 @@ public class ClaimService {
         }
     }
     public record ItemToSend(String material, int amount) {}
-    public record PrivilegeToSend(Privilege.PrivilegeType type, Duration duration) {
+    public record PrivilegeToSend(String type, Duration duration) {
 
     }
     public record ClaimRequest(UUID player_uuid, String code) {}

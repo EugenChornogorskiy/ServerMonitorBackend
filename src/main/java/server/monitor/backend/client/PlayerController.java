@@ -5,11 +5,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.web.bind.annotation.*;
 import server.monitor.backend.*;
-import server.monitor.backend.player.Player;
-import server.monitor.backend.player.Players;
-import server.monitor.backend.services.PlayerService;
-import server.monitor.backend.task.Task;
-import server.monitor.backend.task.TaskManager;
+import server.monitor.backend.models.Player;
+import server.monitor.backend.models.Task;
+import server.monitor.backend.services.TaskService;
 
 import java.util.Map;
 import java.util.UUID;
@@ -18,21 +16,19 @@ import java.util.UUID;
 @RequestMapping("/player")
 public class PlayerController {
     private final Printer printer;
-    private final TaskManager taskManager;
-    private final PlayerService playerService;
-    private final Players players;
+    private final TaskService taskManager;
+    private final server.monitor.backend.services.PlayerService playerService;
 
-    public PlayerController(Printer printer, TaskManager taskManager,  PlayerService playerService, Players players) {
+    public PlayerController(Printer printer, TaskService taskManager, server.monitor.backend.services.PlayerService playerService ) {
         this.taskManager = taskManager;
         this.printer = printer;
         this.playerService = playerService;
-        this.players = players;
     }
 
     @PostMapping("/set")
     public TasksResponse players(@RequestBody SetPlayers body) {
         System.out.println("SET PLAYERS RECEIVED, players: " + body.players().size());
-        players.convert(body);
+        playerService.convert(body);
         printer.printPlayers();
         return new TasksResponse(taskManager.getTasks());
     }

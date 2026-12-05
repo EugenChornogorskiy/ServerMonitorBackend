@@ -27,6 +27,7 @@ public class Purchase {
     private Instant claimed_at;
     private Instant opened_at;
     private Instant closed_at;
+    @Column(nullable = false, unique = true, length = 8)
     private String code;
 
     public Purchase(Long id, User user, Product product, server.monitor.backend.db.purchases.Purchase.PurchaseStatus status, Instant claimed_at, Instant opened_at, Instant closed_at, String code) {
@@ -37,6 +38,14 @@ public class Purchase {
         this.claimed_at = claimed_at;
         this.opened_at = opened_at;
         this.closed_at = closed_at;
+        this.code = code;
+    }
+
+    public Purchase(User user, Product product, PurchaseStatus status, Instant opened_at, String code) {
+        this.user = user;
+        this.product = product;
+        this.status = status;
+        this.opened_at = opened_at;
         this.code = code;
     }
 

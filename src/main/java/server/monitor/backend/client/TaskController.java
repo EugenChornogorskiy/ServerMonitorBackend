@@ -7,8 +7,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import server.monitor.backend.Printer;
-import server.monitor.backend.task.Task;
-import server.monitor.backend.task.TaskManager;
+import server.monitor.backend.models.Task;
+import server.monitor.backend.services.TaskService;
 import server.monitor.backend.validation.TaskValidation;
 
 import java.util.Map;
@@ -18,8 +18,8 @@ import java.util.UUID;
 @RequestMapping("/task")
 public class TaskController {
     public Printer printer;
-    public TaskManager taskManager;
-    public TaskController(Printer printer, TaskManager taskManager) {
+    public TaskService taskManager;
+    public TaskController(Printer printer, TaskService taskManager) {
         this.taskManager = taskManager;
         this.printer = printer;
     }
@@ -41,5 +41,5 @@ public class TaskController {
     @TaskValidation
     public record TaskReceived(@NotNull Task.Type type, @NotNull UUID player_id, Map<String,String> arguments) {
     }
-    public record TaskStatus(@NotNull UUID id, @NotNull boolean success) {}
+    public record TaskStatus(@NotNull UUID id, boolean success) {}
 }

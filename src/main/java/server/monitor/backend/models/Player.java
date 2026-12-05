@@ -1,4 +1,4 @@
-package server.monitor.backend.player;
+package server.monitor.backend.models;
 
 import java.time.LocalDateTime;
 import java.util.List;

@@ -2,6 +2,8 @@ package server.monitor.backend.db.products;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.Optional;
+
 public interface ProductRepository extends JpaRepository<Product, Long> {
-    Product findByUser_id(long id);
+    Optional<Product> findById(long id);
 }

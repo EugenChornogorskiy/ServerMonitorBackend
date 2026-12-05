@@ -5,7 +5,8 @@ import server.monitor.backend.db.items.Item;
 import server.monitor.backend.db.products.Product;
 
 import java.io.Serializable;
-
+@Entity
+@Table(name = "product_item")
 public class ProductItem {
     @EmbeddedId
     private Key id;

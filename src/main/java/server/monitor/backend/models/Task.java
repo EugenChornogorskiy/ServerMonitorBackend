@@ -1,4 +1,4 @@
-package server.monitor.backend.task;
+package server.monitor.backend.models;
 
 import java.util.Map;
 import java.util.UUID;

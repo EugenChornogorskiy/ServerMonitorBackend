@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test;
 
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -13,23 +12,18 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.web.server.ResponseStatusException;
 import server.monitor.backend.client.PlayerController;
-import server.monitor.backend.db.purchases.PurchaseRepository;
 import server.monitor.backend.db.users.User;
 import server.monitor.backend.db.users.UserRepository;
-import server.monitor.backend.player.Players;
 import server.monitor.backend.security.KeycloakOidcUserService;
 import server.monitor.backend.security.SecurityConfig;
-import server.monitor.backend.services.PlayerService;
-import server.monitor.backend.task.TaskManager;
+import server.monitor.backend.services.TaskService;
 import server.monitor.backend.validation.ApiErrors;
 
 import java.util.Optional;
@@ -37,20 +31,20 @@ import java.util.UUID;
 
 
 @WebMvcTest(PlayerController.class)
-@Import({Printer.class, TaskManager.class, SecurityConfig.class})
+@Import({Printer.class, TaskService.class, SecurityConfig.class})
 class PlayerControllerTest {
 
     @MockitoBean
     private UserRepository userRepository;
 
     @Autowired
-    private TaskManager taskManager;
+    private TaskService taskManager;
 
     @MockitoBean
-    private PlayerService playerService;
+    private server.monitor.backend.services.PlayerService playerService;
 
     @MockitoBean
-    private Players players;
+    private PlayerService players;
 
     @Autowired
     private MockMvc mvc;

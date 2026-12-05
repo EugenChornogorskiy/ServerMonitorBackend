@@ -5,7 +5,7 @@ import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 import jakarta.validation.Payload;
 import server.monitor.backend.client.TaskController;
-import server.monitor.backend.task.Task;
+import server.monitor.backend.models.Task;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

@@ -12,13 +12,11 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import server.monitor.backend.client.TaskController;
-import server.monitor.backend.db.purchases.PurchaseRepository;
 import server.monitor.backend.db.users.UserRepository;
-import server.monitor.backend.player.Players;
 import server.monitor.backend.security.KeycloakOidcUserService;
 import server.monitor.backend.security.SecurityConfig;
-import server.monitor.backend.task.Task;
-import server.monitor.backend.task.TaskManager;
+import server.monitor.backend.models.Task;
+import server.monitor.backend.services.TaskService;
 
 import java.util.Map;
 import java.util.UUID;
@@ -30,17 +28,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(TaskController.class)
-@Import({Printer.class, TaskManager.class, SecurityConfig.class})
+@Import({Printer.class, TaskService.class, SecurityConfig.class})
 class TaskControllerTest {
 
     @MockitoBean
     private UserRepository userRepository;
 
     @Autowired
-    private TaskManager taskManager;
+    private TaskService taskManager;
 
     @MockitoBean
-    private Players players;
+    private PlayerService players;
 
     @Autowired
     private MockMvc mvc;

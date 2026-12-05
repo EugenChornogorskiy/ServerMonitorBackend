@@ -12,11 +12,10 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import server.monitor.backend.client.PurchaseController;
 import server.monitor.backend.db.purchases.PurchaseRepository;
-import server.monitor.backend.player.Players;
 import server.monitor.backend.security.KeycloakOidcUserService;
 import server.monitor.backend.security.SecurityConfig;
 import server.monitor.backend.services.ClaimService;
-import server.monitor.backend.task.TaskManager;
+import server.monitor.backend.services.TaskService;
 
 import java.util.UUID;
 
@@ -26,13 +25,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(PurchaseController.class)
-@Import({Printer.class, TaskManager.class, SecurityConfig.class})
+@Import({Printer.class, TaskService.class, SecurityConfig.class})
 class PurchaseControllerTest {
     @MockitoBean
     private PurchaseRepository purchaseRepository;
 
     @MockitoBean
-    private Players players;
+    private PlayerService players;
 
     @MockitoBean
     private ClaimService claimService;

@@ -19,10 +19,6 @@ public class Product {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "user_id")
-    private User user;
-
     @OneToMany(mappedBy = "product", cascade = ALL, orphanRemoval = true)
     private List<ProductItem> items = new ArrayList<>();
 
@@ -31,12 +27,14 @@ public class Product {
 
     private long price;
 
-    public Product(Long id, User user, List<ProductItem> items, long price,List<ProductPrivilege> privileges) {
-        this.id = id;
-        this.user = user;
+    public Product(Long id, List<ProductItem> items, long price,List<ProductPrivilege> privileges) {
         this.price = price;
         this.items = items;
         this.privileges = privileges;
+    }
+
+    public Product(long price) {
+        this.price = price;
     }
 
     public Long getId() {
@@ -52,5 +50,13 @@ public class Product {
     }
     public List<ProductPrivilege> getPrivileges() {
         return privileges;
+    }
+
+    public void setPrivileges(List<ProductPrivilege> privileges) {
+        this.privileges = privileges;
+    }
+
+    public void setItems(List<ProductItem> items) {
+        this.items = items;
     }
 }
