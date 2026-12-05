@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import server.monitor.backend.*;
 import server.monitor.backend.models.Player;
 import server.monitor.backend.models.Task;
+import server.monitor.backend.services.PlayerService;
 import server.monitor.backend.services.TaskService;
 
 import java.util.Map;
@@ -17,7 +18,7 @@ import java.util.UUID;
 public class PlayerController {
     private final Printer printer;
     private final TaskService taskManager;
-    private final server.monitor.backend.services.PlayerService playerService;
+    private final PlayerService playerService;
 
     public PlayerController(Printer printer, TaskService taskManager, server.monitor.backend.services.PlayerService playerService ) {
         this.taskManager = taskManager;

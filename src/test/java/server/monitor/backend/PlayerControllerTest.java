@@ -23,6 +23,7 @@ import server.monitor.backend.db.users.User;
 import server.monitor.backend.db.users.UserRepository;
 import server.monitor.backend.security.KeycloakOidcUserService;
 import server.monitor.backend.security.SecurityConfig;
+import server.monitor.backend.services.PlayerService;
 import server.monitor.backend.services.TaskService;
 import server.monitor.backend.validation.ApiErrors;
 
@@ -41,10 +42,7 @@ class PlayerControllerTest {
     private TaskService taskManager;
 
     @MockitoBean
-    private server.monitor.backend.services.PlayerService playerService;
-
-    @MockitoBean
-    private PlayerService players;
+    private PlayerService playerService;
 
     @Autowired
     private MockMvc mvc;

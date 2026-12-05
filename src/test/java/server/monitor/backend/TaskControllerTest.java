@@ -16,6 +16,7 @@ import server.monitor.backend.db.users.UserRepository;
 import server.monitor.backend.security.KeycloakOidcUserService;
 import server.monitor.backend.security.SecurityConfig;
 import server.monitor.backend.models.Task;
+import server.monitor.backend.services.PlayerService;
 import server.monitor.backend.services.TaskService;
 
 import java.util.Map;

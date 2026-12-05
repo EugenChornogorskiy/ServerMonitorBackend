@@ -34,7 +34,7 @@ public class SecurityConfig {
     @Bean
     @Order(1)
     SecurityFilterChain pluginApi(HttpSecurity http) throws Exception {
-        http.securityMatcher("/player/**","/purchase/**", "/task/status")
+        http.securityMatcher("/player/**","/purchase/get","/purchase/close", "/task/status")
                 .authorizeHttpRequests(a -> a.anyRequest().hasRole("PLUGIN"))
                 .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(keycloakJwtConverter())))
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -46,7 +46,8 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http,ClientRegistrationRepository clients) throws Exception {
         http.authorizeHttpRequests(auth -> auth
                         .requestMatchers("/auth/**").permitAll()
-                        .requestMatchers("/task/set").hasRole("ADMIN")
+                        .requestMatchers("/purchase/create").hasRole("PLAYER")
+                        .requestMatchers("/task/set","/product/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .oauth2Login(o -> o

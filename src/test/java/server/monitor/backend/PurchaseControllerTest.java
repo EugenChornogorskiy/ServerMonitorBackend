@@ -15,6 +15,8 @@ import server.monitor.backend.db.purchases.PurchaseRepository;
 import server.monitor.backend.security.KeycloakOidcUserService;
 import server.monitor.backend.security.SecurityConfig;
 import server.monitor.backend.services.ClaimService;
+import server.monitor.backend.services.PlayerService;
+import server.monitor.backend.services.PurchaseService;
 import server.monitor.backend.services.TaskService;
 
 import java.util.UUID;
@@ -35,6 +37,9 @@ class PurchaseControllerTest {
 
     @MockitoBean
     private ClaimService claimService;
+
+    @MockitoBean
+    private PurchaseService purchaseService;
 
     @MockitoBean
     ClientRegistrationRepository clientRegistrationRepository;

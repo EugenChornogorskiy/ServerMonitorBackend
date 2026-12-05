@@ -38,7 +38,7 @@ public class ClaimServiceTest {
     private final User user = new User(1L,UUID.randomUUID(),0L,"Riven","player@email.com","1111");
     private final Item item = new Item(1L,"DIAMOND_SWORD","sword","diamond sword");
     private final Privilege privilege = new Privilege(1L,"Premium","premium role", "premium");
-    private final ProductPrivilege productPrivilege = new ProductPrivilege(Duration.ofDays(30),privilege,null,new ProductPrivilege.Key(1L,1L));
+    private final ProductPrivilege productPrivilege = new ProductPrivilege(new ProductPrivilege.Key(1L,1L),privilege,null,Duration.ofDays(30));
     private final ProductItem productItem = new ProductItem(new ProductItem.Key(1L,1L),null,item,1);
     private final Product product = new Product(1L,List.of(productItem),100L,List.of(productPrivilege));
 
