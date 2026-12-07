@@ -4,16 +4,16 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import server.monitor.backend.client.PlayerController;
+import server.monitor.backend.core.handler.exception.BusinessException;
+import server.monitor.backend.core.handler.exception.BusinessExceptionReason;
 import server.monitor.backend.db.users.User;
 import server.monitor.backend.db.users.UserRepository;
 import server.monitor.backend.models.Player;
-import server.monitor.backend.validation.ApiErrors;
 
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @Transactional
@@ -37,14 +37,12 @@ public class PlayerService {
         players = List.copyOf(body.players().values());
         lastUpdate = Instant.now();
     }
+    @Transactional
     public void authorizePlayer(PlayerController.AuthorizePlayer authorizePlayer) {
-        Optional<User> user = userRepository.findByCode(authorizePlayer.code());
-        if (user.isPresent()) {
-            user.get().setPlayerId(authorizePlayer.id());
-            userRepository.save(user.get());
-        }
-        else{
-            throw  new ApiErrors.NotFoundException("Player not found");
-        }
+        User user = userRepository.findByCode(authorizePlayer.code()).orElseThrow(() -> new BusinessException(BusinessExceptionReason.USER_NOT_FOUND));
+        user.setPlayerId(authorizePlayer.id());
+        user.setNickname(authorizePlayer.nickname());
+        user.setCode(null);
+        userRepository.save(user);
     }
 }

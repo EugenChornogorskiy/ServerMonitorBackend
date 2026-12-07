@@ -22,8 +22,10 @@ import server.monitor.backend.services.TaskService;
 import java.util.Map;
 import java.util.UUID;
 
+import static org.hamcrest.Matchers.hasItem;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -68,7 +70,7 @@ class TaskControllerTest {
             }
             """;
 
-        mvc.perform(post("/task/set")
+        mvc.perform(post("/task/create")
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
@@ -92,7 +94,7 @@ class TaskControllerTest {
             }
             """;
 
-        mvc.perform(post("/task/set")
+        mvc.perform(post("/task/create")
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
@@ -115,7 +117,7 @@ class TaskControllerTest {
         }
         """.formatted(saved.id());
 
-        mvc.perform(post("/task/status")
+        mvc.perform(patch("/task/status")
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_PLUGIN")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
@@ -133,14 +135,14 @@ class TaskControllerTest {
             }
             """;
 
-        mvc.perform(post("/task/set")
+        mvc.perform(post("/task/create")
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andDo(print())
-                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors.arguments").exists())
+                .andExpect(jsonPath("$.errors[*].field", hasItem("arguments")))
         ;
 
         assertEquals(0, taskManager.getTasks().size());

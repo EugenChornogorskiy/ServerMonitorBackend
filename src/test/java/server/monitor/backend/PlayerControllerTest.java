@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -19,13 +20,14 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import server.monitor.backend.client.PlayerController;
+import server.monitor.backend.core.handler.exception.BusinessException;
+import server.monitor.backend.core.handler.exception.BusinessExceptionReason;
 import server.monitor.backend.db.users.User;
 import server.monitor.backend.db.users.UserRepository;
 import server.monitor.backend.security.KeycloakOidcUserService;
 import server.monitor.backend.security.SecurityConfig;
 import server.monitor.backend.services.PlayerService;
 import server.monitor.backend.services.TaskService;
-import server.monitor.backend.validation.ApiErrors;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -92,14 +94,15 @@ class PlayerControllerTest {
                 {
 
                     "id": "ebeb55c1-bc68-4a92-8eda-3bedeaa6e676",
-                    "code": "1111"
+                    "code": "1111",
+                    "nickname": "Riven"
 
                 }
                 """;
 
-        doThrow(new ApiErrors.NotFoundException("User not found"))
-                .when(playerService).authorizePlayer(new PlayerController.AuthorizePlayer(UUID.fromString("ebeb55c1-bc68-4a92-8eda-3bedeaa6e676"),"1111"));
-        mvc.perform(post("/player/authorize")
+        doThrow(new BusinessException(BusinessExceptionReason.USER_NOT_FOUND))
+                .when(playerService).authorizePlayer(new PlayerController.AuthorizePlayer(UUID.fromString("ebeb55c1-bc68-4a92-8eda-3bedeaa6e676"),"1111","Riven"));
+        mvc.perform(patch("/player/authorize")
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_PLUGIN")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
@@ -111,11 +114,12 @@ class PlayerControllerTest {
         String json = """
                 {
                     "id": "ebeb55c1-bc68-4a92-8eda-3bedeaa6e676",
-                    "code": "1111"
+                    "code": "1111",
+                    "nickname": "Riven"
                 }
                 """;
         when(userRepository.findByCode("1111")).thenReturn(Optional.of(new User(1L, UUID.fromString("ebeb55c1-bc68-4a92-8eda-3bedeaa6e676"),0L,"Riven","email","1111")));
-        mvc.perform(post("/player/authorize")
+        mvc.perform(patch("/player/authorize")
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_PLUGIN")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))

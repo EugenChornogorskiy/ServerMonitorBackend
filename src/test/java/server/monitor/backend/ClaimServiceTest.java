@@ -6,6 +6,7 @@ import org.mockito.Mockito;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import server.monitor.backend.client.PurchaseController;
+import server.monitor.backend.core.handler.exception.BusinessException;
 import server.monitor.backend.db.privileges.Privilege;
 import server.monitor.backend.db.productItems.ProductItem;
 import server.monitor.backend.db.productPrivilege.ProductPrivilege;
@@ -16,7 +17,6 @@ import server.monitor.backend.db.purchases.PurchaseRepository;
 import server.monitor.backend.db.users.User;
 import server.monitor.backend.db.users.UserRepository;
 import server.monitor.backend.services.ClaimService;
-import server.monitor.backend.validation.ApiErrors;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -40,7 +40,7 @@ public class ClaimServiceTest {
     private final Privilege privilege = new Privilege(1L,"Premium","premium role", "premium");
     private final ProductPrivilege productPrivilege = new ProductPrivilege(new ProductPrivilege.Key(1L,1L),privilege,null,Duration.ofDays(30));
     private final ProductItem productItem = new ProductItem(new ProductItem.Key(1L,1L),null,item,1);
-    private final Product product = new Product(1L,List.of(productItem),100L,List.of(productPrivilege));
+    private final Product product = new Product(List.of(productItem),100L,List.of(productPrivilege));
 
     @BeforeEach
     void setUp() {
@@ -55,9 +55,8 @@ public class ClaimServiceTest {
     void playerNotLinked() {
         when(userRepository.findByPlayerId(user.getPlayerId())).thenReturn(Optional.empty());
         ClaimService.ClaimRequest claimRequest = new ClaimService.ClaimRequest(user.getPlayerId(),"code");
-        ApiErrors.NotFoundException ex = assertThrows(
-                ApiErrors.NotFoundException.class,
-                () -> claimService.claim(claimRequest)
+        BusinessException ex = assertThrows(
+                BusinessException.class, () -> claimService.claim(claimRequest)
         );
 
         assertEquals("Player is not linked", ex.getMessage());
@@ -68,9 +67,8 @@ public class ClaimServiceTest {
         when(purchaseRepository.findByUserIdAndCode(1L,"code")).thenReturn(Optional.empty());
         ClaimService.ClaimRequest claimRequest = new ClaimService.ClaimRequest(user.getPlayerId(),"code");
 
-        ApiErrors.NotFoundException ex = assertThrows(
-                ApiErrors.NotFoundException.class,
-                () -> claimService.claim(claimRequest)
+        BusinessException ex = assertThrows(
+                BusinessException.class, () -> claimService.claim(claimRequest)
         );
 
         assertEquals("Purchase not found", ex.getMessage());
@@ -82,13 +80,13 @@ public class ClaimServiceTest {
         when(purchaseRepository.findByUserIdAndCode(1L,"code")).thenReturn(Optional.of(purchase));
         ClaimService.ClaimRequest claimRequest = new ClaimService.ClaimRequest(user.getPlayerId(),"code");
 
-        ResponseStatusException ex = assertThrows(
-                ResponseStatusException.class,
+        BusinessException ex = assertThrows(
+                BusinessException.class,
                 () -> claimService.claim(claimRequest)
         );
 
-        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
-        assertEquals("Purchase already claimed or delivered", ex.getReason());
+        assertEquals(HttpStatus.CONFLICT, ex.getHttpStatus());
+        assertEquals("Purchase already claimed or delivered", ex.getMessage());
     }
     @Test
     void purchaseAlreadyClaimed() {
@@ -97,13 +95,13 @@ public class ClaimServiceTest {
         when(purchaseRepository.findByUserIdAndCode(1L,"code")).thenReturn(Optional.of(purchase));
         ClaimService.ClaimRequest claimRequest = new ClaimService.ClaimRequest(user.getPlayerId(),"code");
 
-        ResponseStatusException ex = assertThrows(
-                ResponseStatusException.class,
+        BusinessException ex = assertThrows(
+                BusinessException.class,
                 () -> claimService.claim(claimRequest)
         );
 
-        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
-        assertEquals("Delivery in progress, try again later", ex.getReason());
+        assertEquals(HttpStatus.CONFLICT, ex.getHttpStatus());
+        assertEquals("Delivery in progress, try again later", ex.getMessage());
     }
     @Test
     void claimAfterFailedClaimSuccess() {
@@ -152,9 +150,8 @@ public class ClaimServiceTest {
         when(purchaseRepository.findById(1L)).thenReturn(Optional.empty());
         PurchaseController.ClosePurchase closePurchase = new PurchaseController.ClosePurchase(1L,PurchaseController.ClosePurchase.CloseStatus.SUCCESS);
 
-        ApiErrors.NotFoundException ex = assertThrows(
-                ApiErrors.NotFoundException.class,
-                () -> claimService.close(closePurchase)
+        BusinessException ex = assertThrows(
+                BusinessException.class, () -> claimService.close(closePurchase)
         );
 
         assertEquals("Purchase not found", ex.getMessage());

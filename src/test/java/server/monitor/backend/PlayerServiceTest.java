@@ -2,13 +2,12 @@ package server.monitor.backend;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 import server.monitor.backend.client.PlayerController;
+import server.monitor.backend.core.handler.exception.BusinessException;
+import server.monitor.backend.core.handler.exception.BusinessExceptionReason;
 import server.monitor.backend.db.users.User;
 import server.monitor.backend.db.users.UserRepository;
 import server.monitor.backend.services.PlayerService;
-import server.monitor.backend.validation.ApiErrors;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -30,17 +29,17 @@ public class PlayerServiceTest {
         UUID id = UUID.randomUUID();
         when(userRepository.findByCode("1111")).thenReturn(Optional.empty());
 
-        ApiErrors.NotFoundException ex = assertThrows(ApiErrors.NotFoundException.class, () ->
-                playerService.authorizePlayer(new PlayerController.AuthorizePlayer(id, "1111"))
+        BusinessException ex = assertThrows(BusinessException.class, () ->
+                playerService.authorizePlayer(new PlayerController.AuthorizePlayer(id, "1111","Riven"))
         );
 
-        assertEquals("Player not found", ex.getMessage());
+        assertEquals("User not found", ex.getMessage());
     }
     @Test
     void authorizePlayer() {
         UUID id = UUID.randomUUID();
         when(userRepository.findByCode("1111")).thenReturn(Optional.of(user));
-        playerService.authorizePlayer(new PlayerController.AuthorizePlayer(id,user.getCode()));
+        playerService.authorizePlayer(new PlayerController.AuthorizePlayer(id,user.getCode(),"Riven"));
         assertEquals(id,user.getPlayerId());
     }
 }

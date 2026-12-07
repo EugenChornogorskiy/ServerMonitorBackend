@@ -27,6 +27,15 @@ import java.util.*;
 @EnableWebSecurity
 @EnableMethodSecurity
 public class SecurityConfig {
+    private static final String[] AUTH_WHITELIST = {
+            "/auth/**","/product/all",
+    };
+    private static final String[] AUTH_PLAYER = {
+            "/purchase/create","/purchase/user","/user/profile",
+    };
+    private static final String[] AUTH_ADMIN = {
+            "/task/set","/purchase/all","/product/create","/product/edit","/product/delete/{id}","/user/all",
+    };
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -45,9 +54,9 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http,ClientRegistrationRepository clients) throws Exception {
         http.authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/**").permitAll()
-                        .requestMatchers("/purchase/create").hasRole("PLAYER")
-                        .requestMatchers("/task/set","/product/**").hasRole("ADMIN")
+                        .requestMatchers(AUTH_WHITELIST).permitAll()
+                        .requestMatchers(AUTH_PLAYER).hasAnyRole("PLAYER", "ADMIN")
+                        .requestMatchers(AUTH_ADMIN).hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .oauth2Login(o -> o

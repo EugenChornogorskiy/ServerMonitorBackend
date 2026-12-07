@@ -1,17 +1,20 @@
 package server.monitor.backend.services;
 
 import jakarta.transaction.Transactional;
+import org.springframework.stereotype.Service;
 import server.monitor.backend.client.PurchaseController;
+import server.monitor.backend.core.handler.exception.BusinessException;
+import server.monitor.backend.core.handler.exception.BusinessExceptionReason;
 import server.monitor.backend.db.products.Product;
 import server.monitor.backend.db.products.ProductRepository;
 import server.monitor.backend.db.purchases.Purchase;
 import server.monitor.backend.db.purchases.PurchaseRepository;
 import server.monitor.backend.db.users.User;
 import server.monitor.backend.db.users.UserRepository;
-import server.monitor.backend.validation.ApiErrors;
 
 import java.time.Instant;
-
+import java.util.List;
+@Service
 public class PurchaseService {
     private final PurchaseRepository purchaseRepository;
     private final UserRepository userRepository;
@@ -26,9 +29,18 @@ public class PurchaseService {
     }
     @Transactional
     public void createPurchase(PurchaseController.CreatePurchase request, String sub){
-        User user = userRepository.findByKeycloakId(sub).orElseThrow(() -> new ApiErrors.NotFoundException("User not found"));
-        Product product = productRepository.findById(request.productId()).orElseThrow(() -> new ApiErrors.NotFoundException("Product not found"));
+        User user = userRepository.findByKeycloakId(sub).orElseThrow(() -> new BusinessException(BusinessExceptionReason.USER_NOT_FOUND));
+        Product product = productRepository.findById(request.productId()).orElseThrow(() -> new BusinessException(BusinessExceptionReason.PRODUCT_NOT_FOUND));
         Purchase purchase = new Purchase(user,product, Purchase.PurchaseStatus.OPEN, Instant.now(), codeGenerator.generate());
         purchaseRepository.save(purchase);
+    }
+    public List<PurchaseController.PurchaseToSend> getPurchasesByUser(String sub){
+        userRepository.findByKeycloakId(sub).orElseThrow(() -> new BusinessException(BusinessExceptionReason.USER_NOT_FOUND));
+        return purchaseRepository.findByUserKeycloakId(sub).stream().map(p ->
+                new PurchaseController.PurchaseToSend(p.getId(),p.getProduct(),p.getStatus(),p.getClaimed_at(),p.getOpened_at(),p.getClosed_at())).toList();
+    }
+    public List<PurchaseController.PurchaseToSend> getAll(){
+        return purchaseRepository.findAll().stream().map(p ->
+                new PurchaseController.PurchaseToSend(p.getId(),p.getProduct(),p.getStatus(),p.getClaimed_at(),p.getOpened_at(),p.getClosed_at())).toList();
     }
 }

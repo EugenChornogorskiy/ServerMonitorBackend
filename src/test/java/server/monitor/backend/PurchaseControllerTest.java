@@ -11,35 +11,44 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import server.monitor.backend.client.PurchaseController;
+import server.monitor.backend.db.products.Product;
+import server.monitor.backend.db.products.ProductRepository;
+import server.monitor.backend.db.purchases.Purchase;
 import server.monitor.backend.db.purchases.PurchaseRepository;
+import server.monitor.backend.db.users.User;
+import server.monitor.backend.db.users.UserRepository;
 import server.monitor.backend.security.KeycloakOidcUserService;
 import server.monitor.backend.security.SecurityConfig;
-import server.monitor.backend.services.ClaimService;
-import server.monitor.backend.services.PlayerService;
-import server.monitor.backend.services.PurchaseService;
-import server.monitor.backend.services.TaskService;
+import server.monitor.backend.services.*;
 
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.hamcrest.Matchers.hasSize;
+import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(PurchaseController.class)
-@Import({Printer.class, TaskService.class, SecurityConfig.class})
+@Import({PurchaseService.class, ClaimServiceTest.class,SecurityConfig.class})
 class PurchaseControllerTest {
     @MockitoBean
     private PurchaseRepository purchaseRepository;
 
     @MockitoBean
-    private PlayerService players;
+    private UserRepository userRepository;
+
+    @MockitoBean
+    private ProductRepository productRepository;
+
+    @MockitoBean
+    private CodeGenerator codeGenerator;
 
     @MockitoBean
     private ClaimService claimService;
-
-    @MockitoBean
-    private PurchaseService purchaseService;
 
     @MockitoBean
     ClientRegistrationRepository clientRegistrationRepository;
@@ -53,6 +62,9 @@ class PurchaseControllerTest {
     @Autowired
     private MockMvc mvc;
 
+    private final User user = new User(1L, null,0L,"Riven","email","1111");
+    private final Product product = new Product(100L);
+    private final Purchase purchase = new Purchase(1L,user,product, Purchase.PurchaseStatus.OPEN,null,null,null,"1111");
     @Test
     void getPurchase() throws Exception {
         UUID id = UUID.fromString("ebeb55c1-bc68-4a92-8eda-3bedeaa6e672");
@@ -73,10 +85,97 @@ class PurchaseControllerTest {
                 }
                 """;
 
-        mvc.perform(post("/purchase/close")
+        mvc.perform(patch("/purchase/close")
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_PLUGIN")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isOk());
+    }
+    @Test
+    void getUserPurchases() throws Exception {
+        when(userRepository.findByKeycloakId("kc-123")).thenReturn(Optional.of(user));
+        when(purchaseRepository.findByUserKeycloakId("kc-123")).thenReturn(List.of(purchase));
+        mvc.perform(get("/purchase/user")
+                        .with(oidcLogin()
+                                .idToken(token -> token.subject("kc-123"))
+                                .authorities(new SimpleGrantedAuthority("ROLE_PLAYER"))))
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.data", hasSize(1)))
+                .andExpect(status().isOk());
+    }
+    @Test
+    void getUnknownUserPurchases() throws Exception {
+        when(userRepository.findByKeycloakId("kc-123")).thenReturn(Optional.empty());
+        mvc.perform(get("/purchase/user")
+                        .with(oidcLogin()
+                                .idToken(token -> token.subject("kc-123"))
+                                .authorities(new SimpleGrantedAuthority("ROLE_PLAYER"))))
+                .andExpect(status().isNotFound());
+    }
+    @Test
+    void getAllPurchases() throws Exception {
+        when(purchaseRepository.findAll()).thenReturn(List.of(purchase));
+        mvc.perform(get("/purchase/all")
+                        .with(oidcLogin()
+                                .idToken(token -> token.subject("kc-123"))
+                                .authorities(new SimpleGrantedAuthority("ROLE_ADMIN"))))
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.data", hasSize(1)))
+                .andExpect(status().isOk());
+    }
+    @Test
+    void createPurchase() throws Exception {
+        String json = """
+                {
+                  "productId": 1
+                }
+                """;
+        Product product = new Product(100L);
+        product.setId(1L);
+        when(userRepository.findByKeycloakId("kc-123")).thenReturn(Optional.of(user));
+        when(productRepository.findById(1L)).thenReturn(Optional.of(product));
+        mvc.perform(post("/purchase/create")
+                        .with(csrf())
+                        .with(oidcLogin()
+                                .idToken(token -> token.subject("kc-123"))
+                                .authorities(new SimpleGrantedAuthority("ROLE_PLAYER")))
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(json))
+                .andExpect(status().isOk());
+    }
+    @Test
+    void createPurchaseUnknownProduct() throws Exception {
+        String json = """
+                {
+                  "productId": 1
+                }
+                """;
+        when(userRepository.findByKeycloakId("kc-123")).thenReturn(Optional.of(user));
+        when(productRepository.findById(1L)).thenReturn(Optional.empty());
+        mvc.perform(post("/purchase/create")
+                        .with(csrf())
+                        .with(oidcLogin()
+                                .idToken(token -> token.subject("kc-123"))
+                                .authorities(new SimpleGrantedAuthority("ROLE_PLAYER")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isNotFound());
+    }
+    @Test
+    void createPurchaseUnknownUser() throws Exception {
+        String json = """
+                {
+                  "productId": 1
+                }
+                """;
+        when(userRepository.findByKeycloakId("kc-123")).thenReturn(Optional.empty());
+        mvc.perform(post("/purchase/create")
+                        .with(csrf())
+                        .with(oidcLogin()
+                                .idToken(token -> token.subject("kc-123"))
+                                .authorities(new SimpleGrantedAuthority("ROLE_PLAYER")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isNotFound());
     }
 }

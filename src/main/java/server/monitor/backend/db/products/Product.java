@@ -1,6 +1,8 @@
 package server.monitor.backend.db.products;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 import server.monitor.backend.db.items.Item;
 import server.monitor.backend.db.privileges.Privilege;
 import server.monitor.backend.db.productItems.ProductItem;
@@ -14,6 +16,8 @@ import static jakarta.persistence.CascadeType.ALL;
 
 @Entity
 @Table(name = "products")
+@Getter
+@Setter
 public class Product {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -27,7 +31,7 @@ public class Product {
 
     private long price;
 
-    public Product(Long id, List<ProductItem> items, long price,List<ProductPrivilege> privileges) {
+    public Product(List<ProductItem> items, long price,List<ProductPrivilege> privileges) {
         this.price = price;
         this.items = items;
         this.privileges = privileges;
@@ -37,26 +41,10 @@ public class Product {
         this.price = price;
     }
 
-    public Long getId() {
-        return id;
+    public ProductItem findItem(long id){
+        return items.stream().filter(pi -> pi.getItem().getId().equals(id)).findFirst().orElse(null);
     }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public List<ProductItem> getItems() {
-        return items;
-    }
-    public List<ProductPrivilege> getPrivileges() {
-        return privileges;
-    }
-
-    public void setPrivileges(List<ProductPrivilege> privileges) {
-        this.privileges = privileges;
-    }
-
-    public void setItems(List<ProductItem> items) {
-        this.items = items;
+    public ProductPrivilege findPrivilege(long id){
+        return privileges.stream().filter(pi -> pi.getPrivilege().getId().equals(id)).findFirst().orElse(null);
     }
 }

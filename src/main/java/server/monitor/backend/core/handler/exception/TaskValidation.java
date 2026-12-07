@@ -1,4 +1,4 @@
-package server.monitor.backend.validation;
+package server.monitor.backend.core.handler.exception;
 
 import jakarta.validation.Constraint;
 import jakarta.validation.ConstraintValidator;

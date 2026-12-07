@@ -2,14 +2,13 @@ package server.monitor.backend.client;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import server.monitor.backend.Printer;
 import server.monitor.backend.models.Task;
 import server.monitor.backend.services.TaskService;
-import server.monitor.backend.validation.TaskValidation;
+import server.monitor.backend.core.handler.exception.TaskValidation;
+import server.monitor.backend.shared.dto.ResponseDto;
+import server.monitor.backend.shared.enums.SuccessCode;
 
 import java.util.Map;
 import java.util.UUID;
@@ -23,20 +22,24 @@ public class TaskController {
         this.taskManager = taskManager;
         this.printer = printer;
     }
-    @PostMapping("/set")
-    public void taskReceive(@Valid@RequestBody TaskReceived body) {
+    @PostMapping("/create")
+    public ResponseDto<Void> taskReceive(@Valid@RequestBody TaskReceived body) {
         System.out.println("TASKS RECEIVED, players: " + body.toString());
         taskManager.addTask(body);
         printer.printPlayers();
+        return new ResponseDto<>(
+                SuccessCode.RESOURCE_CREATED, "Successfully created", null);
     }
 
-    @PostMapping("/status")
-    public void taskStatus(@Valid @RequestBody TaskStatus body) {
+    @PatchMapping("/status")
+    public ResponseDto<Void> taskStatus(@Valid @RequestBody TaskStatus body) {
         System.out.println("TASKSTATUS RECEIVED, players: " + body.toString());
         if (body.success()) {
             taskManager.clear(body.id);
         }
         printer.printPlayers();
+        return new ResponseDto<>(
+                SuccessCode.RESOURCE_UPDATED, "Successfully updated", null);
     }
     @TaskValidation
     public record TaskReceived(@NotNull Task.Type type, @NotNull UUID player_id, Map<String,String> arguments) {

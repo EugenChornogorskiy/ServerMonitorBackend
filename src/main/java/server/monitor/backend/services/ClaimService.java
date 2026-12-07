@@ -1,17 +1,15 @@
 package server.monitor.backend.services;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 import server.monitor.backend.client.PurchaseController;
-import server.monitor.backend.db.privileges.Privilege;
+import server.monitor.backend.core.handler.exception.BusinessException;
+import server.monitor.backend.core.handler.exception.BusinessExceptionReason;
 import server.monitor.backend.db.purchases.Purchase;
 import server.monitor.backend.db.purchases.PurchaseRepository;
 import server.monitor.backend.db.users.User;
 import server.monitor.backend.db.users.UserRepository;
-import server.monitor.backend.validation.ApiErrors;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -31,18 +29,18 @@ public class ClaimService {
     }
     public ClaimResponse claim(ClaimRequest claimRequest) {
         User user = userRepository.findByPlayerId(claimRequest.player_uuid())
-                .orElseThrow(() -> new ApiErrors.NotFoundException("Player is not linked"));
+                .orElseThrow(() -> new BusinessException(BusinessExceptionReason.PLAYER_NOT_LINKED));
         Purchase purchase = purchaseRepository.findByUserIdAndCode(user.getId(),claimRequest.code())
-                .orElseThrow(() -> new ApiErrors.NotFoundException("Purchase not found"));
+                .orElseThrow(() -> new BusinessException(BusinessExceptionReason.PURCHASE_NOT_FOUND));
 
         if (purchase.getStatus() == Purchase.PurchaseStatus.CLOSED) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Purchase already claimed or delivered");
+            throw new BusinessException(BusinessExceptionReason.PURCHASE_ALREADY_CLAIMED);
         }
 
         if (purchase.getStatus() == Purchase.PurchaseStatus.CLAIMED && purchase.getClaimed_at() != null) {
             Instant deadline = purchase.getClaimed_at().plus(Duration.ofMinutes(claimTimeoutMinutes));
             if (Instant.now().isBefore(deadline)) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "Delivery in progress, try again later");
+                throw new BusinessException(BusinessExceptionReason.DELIVERY_IN_PROGRESS);
             }
         }
 
@@ -60,11 +58,12 @@ public class ClaimService {
     }
     public void close(PurchaseController.ClosePurchase closePurchase) {
         Purchase purchase = purchaseRepository.findById(closePurchase.id())
-                .orElseThrow(() -> new ApiErrors.NotFoundException("Purchase not found"));
+                .orElseThrow(() -> new BusinessException(BusinessExceptionReason.PURCHASE_NOT_FOUND));
 
         if (closePurchase.status() == PurchaseController.ClosePurchase.CloseStatus.SUCCESS && purchase.getStatus() == Purchase.PurchaseStatus.CLAIMED) {
             purchase.setStatus(Purchase.PurchaseStatus.CLOSED);
             purchase.setClosed_at(Instant.now());
+            purchase.setCode(null);
         }
         else{
             purchase.setStatus(Purchase.PurchaseStatus.OPEN);
