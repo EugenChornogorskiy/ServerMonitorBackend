@@ -86,7 +86,7 @@ class PlayerControllerTest {
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_PLUGIN")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
-                .andExpect(status().isOk());
+                .andExpect(status().isCreated());
     }
     @Test
     void authorizeUnknownPlayer() throws Exception {

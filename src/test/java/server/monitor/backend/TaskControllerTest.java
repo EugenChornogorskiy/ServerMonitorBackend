@@ -74,7 +74,7 @@ class TaskControllerTest {
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
-                .andExpect(status().isOk());
+                .andExpect(status().isCreated());
 
         assertEquals(1, taskManager.getTasks().size());
         Task saved = taskManager.getTasks().values().iterator().next();
@@ -98,7 +98,7 @@ class TaskControllerTest {
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
-                .andExpect(status().isOk());
+                .andExpect(status().isCreated());
 
         assertEquals(1, taskManager.getTasks().size());
         Task saved = taskManager.getTasks().values().iterator().next();

@@ -2,6 +2,7 @@ package server.monitor.backend.client;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import server.monitor.backend.Printer;
 import server.monitor.backend.models.Task;
@@ -22,6 +23,7 @@ public class TaskController {
         this.taskManager = taskManager;
         this.printer = printer;
     }
+    @ResponseStatus(HttpStatus.CREATED)
     @PostMapping("/create")
     public ResponseDto<Void> taskReceive(@Valid@RequestBody TaskReceived body) {
         System.out.println("TASKS RECEIVED, players: " + body.toString());
@@ -42,7 +44,10 @@ public class TaskController {
                 SuccessCode.RESOURCE_UPDATED, "Successfully updated", null);
     }
     @TaskValidation
-    public record TaskReceived(@NotNull Task.Type type, @NotNull UUID player_id, Map<String,String> arguments) {
-    }
-    public record TaskStatus(@NotNull UUID id, boolean success) {}
+    public record TaskReceived(
+            @NotNull(message = "Invalid type") Task.Type type,
+            @NotNull(message = "Invalid player id") UUID player_id,
+            @NotNull(message = "Invalid arguments") Map<String,String> arguments
+    ) {}
+    public record TaskStatus(@NotNull(message = "Invalid player id") UUID id, boolean success) {}
 }

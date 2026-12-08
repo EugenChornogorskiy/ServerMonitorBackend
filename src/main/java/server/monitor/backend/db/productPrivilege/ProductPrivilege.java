@@ -3,6 +3,7 @@ package server.monitor.backend.db.productPrivilege;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import server.monitor.backend.db.privileges.Privilege;
 import server.monitor.backend.db.productItems.ProductItem;
@@ -16,6 +17,7 @@ import java.time.Instant;
 @Getter
 @Setter
 @AllArgsConstructor
+@NoArgsConstructor
 public class ProductPrivilege {
     @EmbeddedId
     private ProductPrivilege.Key id;
@@ -24,6 +26,7 @@ public class ProductPrivilege {
     @ManyToOne(fetch = FetchType.LAZY) @MapsId("privilegeId")
     private Privilege privilege;
     private Duration durationDays;
+    private String name;
 
     @Embeddable
     public record Key(Long productId, Long privilegeId) implements Serializable {}

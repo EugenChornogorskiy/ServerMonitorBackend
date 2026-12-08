@@ -23,7 +23,7 @@ public class User {
     @Column(unique = true, nullable = false)
     private String keycloakId;
 
-    private Long money_spend;
+    private Long money_spend = 0L;
     private String username;
     private String nickname;
     private String email;

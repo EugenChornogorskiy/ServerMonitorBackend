@@ -11,6 +11,7 @@ import server.monitor.backend.db.purchases.Purchase;
 import server.monitor.backend.db.purchases.PurchaseRepository;
 import server.monitor.backend.db.users.User;
 import server.monitor.backend.db.users.UserRepository;
+import server.monitor.backend.models.PurchaseToSend;
 
 import java.time.Instant;
 import java.util.List;
@@ -32,15 +33,16 @@ public class PurchaseService {
         User user = userRepository.findByKeycloakId(sub).orElseThrow(() -> new BusinessException(BusinessExceptionReason.USER_NOT_FOUND));
         Product product = productRepository.findById(request.productId()).orElseThrow(() -> new BusinessException(BusinessExceptionReason.PRODUCT_NOT_FOUND));
         Purchase purchase = new Purchase(user,product, Purchase.PurchaseStatus.OPEN, Instant.now(), codeGenerator.generate());
+        user.setMoney_spend(user.getMoney_spend() + product.getPrice());
         purchaseRepository.save(purchase);
     }
-    public List<PurchaseController.PurchaseToSend> getPurchasesByUser(String sub){
+    public List<PurchaseToSend> getPurchasesByUser(String sub){
         userRepository.findByKeycloakId(sub).orElseThrow(() -> new BusinessException(BusinessExceptionReason.USER_NOT_FOUND));
-        return purchaseRepository.findByUserKeycloakId(sub).stream().map(p ->
-                new PurchaseController.PurchaseToSend(p.getId(),p.getProduct(),p.getStatus(),p.getClaimed_at(),p.getOpened_at(),p.getClosed_at())).toList();
+        return purchaseRepository.findByUserKeycloakIdWithProduct(sub).stream().map(p ->
+                new PurchaseToSend(p.getId(),p.getProduct().getProductToSend(),p.getStatus(),p.getClaimed_at(),p.getOpened_at(),p.getClosed_at())).toList();
     }
-    public List<PurchaseController.PurchaseToSend> getAll(){
-        return purchaseRepository.findAll().stream().map(p ->
-                new PurchaseController.PurchaseToSend(p.getId(),p.getProduct(),p.getStatus(),p.getClaimed_at(),p.getOpened_at(),p.getClosed_at())).toList();
+    public List<PurchaseToSend> getAll(){
+        return purchaseRepository.findAllWithProduct().stream().map(p ->
+                new PurchaseToSend(p.getId(),p.getProduct().getProductToSend(),p.getStatus(),p.getClaimed_at(),p.getOpened_at(),p.getClosed_at())).toList();
     }
 }

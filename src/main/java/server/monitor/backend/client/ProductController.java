@@ -1,15 +1,19 @@
 package server.monitor.backend.client;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import server.monitor.backend.Printer;
-import server.monitor.backend.db.products.Product;
-import server.monitor.backend.services.ClaimService;
+import server.monitor.backend.db.items.Item;
+import server.monitor.backend.db.privileges.Privilege;
+import server.monitor.backend.models.ProductToSend;
 import server.monitor.backend.services.ProductService;
 import server.monitor.backend.shared.dto.ResponseDto;
 import server.monitor.backend.shared.enums.SuccessCode;
 
+import java.net.URI;
 import java.time.Duration;
 import java.util.List;
 
@@ -23,15 +27,21 @@ public class ProductController {
         this.productService = productService;
     }
     @GetMapping("/all")
-    public ResponseDto<List<Product>> getAllProducts() {
+    public ResponseDto<List<ProductToSend>> getAllProducts() {
         return new ResponseDto<>(
                 SuccessCode.RESPONSE_SUCCESSFUL, "Successfully fetched", productService.getAll());
     }
-    @PostMapping("/create")
-    public ResponseDto<Void> createProduct(@Valid @RequestBody CreateProduct body) {
-        productService.createProduct(body);
+    @GetMapping("/{id}")
+    public ResponseDto<ProductToSend> getProductById(@PathVariable long id) {
         return new ResponseDto<>(
-                SuccessCode.RESOURCE_CREATED, "Successfully created", null);
+                SuccessCode.RESPONSE_SUCCESSFUL, "Successfully fetched", productService.getProductById(id));
+    }
+    @ResponseStatus(HttpStatus.CREATED)
+    @PostMapping("/create")
+    public ResponseEntity<ResponseDto<Void>> createProduct(@Valid @RequestBody CreateProduct body) {
+        long id = productService.createProduct(body);
+        return ResponseEntity.created(URI.create("/api/product/create/" + id))
+                .body(new ResponseDto<>(SuccessCode.RESOURCE_CREATED, "Successfully created", null));
     }
     @PatchMapping("/edit")
     public ResponseDto<Void> updateProduct(@Valid @RequestBody UpdateProduct body) {
@@ -39,16 +49,24 @@ public class ProductController {
         return new ResponseDto<>(
                 SuccessCode.RESOURCE_CREATED, "Successfully updated", null);
     }
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     @DeleteMapping("/delete/{id}")
-    public ResponseDto<Void> deleteProduct(@PathVariable Long id) {
+    public ResponseDto<Void> deleteProduct(@PathVariable long id) {
         productService.deleteProduct(id);
         return new ResponseDto<>(
                 SuccessCode.RESOURCE_DELETED, "Successfully deleted", null);
     }
-    public record CreateProduct(List<ProductItem> items, List<ProductPrivilege> privileges, @Positive long price){
+    public record CreateProduct(@NotNull @Size(min = 3, max = 30) String name,
+                                List<ProductItem> items,
+                                List<ProductPrivilege> privileges,
+                                @Min(value = 10) @Max(value = 10000) long price
+    ){}
+    public record UpdateProduct(long id,
+                                @NotNull @Size(min = 3, max = 30) String name,
+                                List<ProductItem> items,
+                                List<ProductPrivilege> privileges,
+                                @Min(value = 10) @Max(value = 10000) long price){
     }
-    public record UpdateProduct(long id,List<ProductItem> items, List<ProductPrivilege> privileges, @Positive long price){
-    }
-    public record ProductItem(long id, @Positive int amount){}
+    public record ProductItem(long id, @Positive(message = "Amount must be positive") int amount){}
     public record ProductPrivilege(long id, Duration durationDays){}
 }

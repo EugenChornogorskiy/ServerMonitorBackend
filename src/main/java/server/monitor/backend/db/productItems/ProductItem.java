@@ -3,6 +3,7 @@ package server.monitor.backend.db.productItems;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import server.monitor.backend.db.items.Item;
 import server.monitor.backend.db.products.Product;
@@ -13,6 +14,7 @@ import java.io.Serializable;
 @Getter
 @Setter
 @AllArgsConstructor
+@NoArgsConstructor
 public class ProductItem {
     @EmbeddedId
     private Key id;

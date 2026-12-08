@@ -1,5 +1,7 @@
 package server.monitor.backend.client;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Size;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.web.bind.annotation.*;
@@ -33,5 +35,5 @@ public class UserController {
         return new ResponseDto<>(
                 SuccessCode.RESOURCE_CREATED, "Successfully created", userService.getAll());
     }
-    public record Profile(String username,String email,Long moneySpend,String nickname){}
+    public record Profile(String username, String email, Long moneySpend, String nickname){}
 }

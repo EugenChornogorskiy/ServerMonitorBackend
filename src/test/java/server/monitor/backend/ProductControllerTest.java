@@ -27,9 +27,7 @@ import server.monitor.backend.services.ProductService;
 import tools.jackson.databind.ObjectMapper;
 
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -81,11 +79,11 @@ public class ProductControllerTest {
 
     private final Item item = new Item(1L,"SWORD","sword","diamond sword");
     private final Privilege privilege = new Privilege(1L,"VIP","vip priv","VIP");
-    private final Product product = new Product(100L);
+    private final Product product = new Product(1L,100L,"my product");
 
     @Test
     void getAllProducts() throws Exception {
-        when(productRepository.findAll()).thenReturn(List.of(product));
+        when(productRepository.findAllWithDetails()).thenReturn(List.of(product));
 
         mvc.perform(get("/product/all")
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_PLAYER"))))
@@ -94,7 +92,7 @@ public class ProductControllerTest {
     }
     @Test
     void createProduct() throws Exception {
-        Product product = new Product(100L);
+        Product product = new Product(1L,100L,"my product");
         when(productRepository.save(any(Product.class))).thenReturn(product);
         when(itemRepository.findById(1L)).thenReturn(Optional.of(item));
         when(privilegeRepository.findById(1L)).thenReturn(Optional.of(privilege));
@@ -102,17 +100,20 @@ public class ProductControllerTest {
                 {
                     "items": [{"id": "1", "amount":"1"}],
                     "privileges": [{"id": "1", "durationDays":"P10D"}],
-                    "price": "100"
+                    "price": "100",
+                    "name": "Riven"
                 }
                 """;
         mvc.perform(post("/product/create")
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(json));
+                .content(json))
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", "/api/product/create/1"));
         assertEquals(1,product.getItems().size());
         assertEquals(1,product.getPrivileges().size());
         assertEquals(100,product.getPrice());
-        assertEquals(Duration.ofDays(10),product.getPrivileges().getFirst().getDurationDays());
+        assertEquals(Duration.ofDays(10),product.findPrivilege(1L).getDurationDays());
     }
     @Test
     void createProductUnknownItem() throws Exception {
@@ -123,7 +124,8 @@ public class ProductControllerTest {
                 {
                     "items": [{"id": "1", "amount":"1"}],
                     "privileges": [{"id": "1", "durationDays":"P10D"}],
-                    "price": "100"
+                    "price": "100",
+                    "name": "Riven"
                 }
                 """;
         mvc.perform(post("/product/create")
@@ -134,7 +136,7 @@ public class ProductControllerTest {
     }
     @Test
     void createProductUnknownPrivilege() throws Exception {
-        Product product = new Product(100L);
+        Product product = new Product(100L,"my product");
         when(productRepository.save(any(Product.class))).thenReturn(product);
         when(itemRepository.findById(1L)).thenReturn(Optional.of(item));
         when(privilegeRepository.findById(1L)).thenReturn(Optional.empty());
@@ -142,7 +144,8 @@ public class ProductControllerTest {
                 {
                     "items": [{"id": "1", "amount":"1"}],
                     "privileges": [{"id": "1", "durationDays":"P10D"}],
-                    "price": "100"
+                    "price": "100",
+                    "name": "Riven"
                 }
                 """;
         mvc.perform(post("/product/create")
@@ -160,18 +163,18 @@ public class ProductControllerTest {
     }
     @Test
     void deleteProduct() throws Exception {
-        Product product = new Product(100L);
+        Product product = new Product(100L,"my product");
         when(productRepository.findById(1L)).thenReturn(Optional.of(product));
         mvc.perform(delete("/product/delete/{id}", 1L)
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN"))))
                 .andDo(print())
-                .andExpect(status().isOk());
+                .andExpect(status().isNoContent());
     }
     @Test
     void updateProduct() throws Exception {
-        Product product = new Product(100L);
-        product.setPrivileges(new ArrayList<>(List.of(new ProductPrivilege(new ProductPrivilege.Key(1L,1L),privilege,product,Duration.ofDays(10)))));
-        product.setItems(new ArrayList<>(List.of(new ProductItem(new ProductItem.Key(1L,1L),product,item,10))));
+        Product product = new Product(100L,"my product");
+        product.setPrivileges(new HashSet<>(Set.of(new ProductPrivilege(new ProductPrivilege.Key(1L,1L),privilege,product,Duration.ofDays(10)))));
+        product.setItems(new HashSet<>(Set.of(new ProductItem(new ProductItem.Key(1L,1L),product,item,10))));
         product.setId(1L);
 
         Item item2 = new Item(2L,"SWORD","sword","diamond sword");
@@ -186,7 +189,8 @@ public class ProductControllerTest {
                     "id": "1",
                     "items": [{"id": "1", "amount":"1"},{"id": "2", "amount":"10"}],
                     "privileges": [{"id": "1", "durationDays":"P100D"},{"id": "2", "durationDays":"P20D"}],
-                    "price": "1000"
+                    "price": "1000",
+                    "name": "Riven1"
                 }
                 """;
         mvc.perform(patch("/product/edit")
@@ -197,7 +201,7 @@ public class ProductControllerTest {
         assertEquals(2,product.getItems().size());
         assertEquals(2,product.getPrivileges().size());
         assertEquals(1000,product.getPrice());
-        assertEquals(Duration.ofDays(100),product.getPrivileges().getFirst().getDurationDays());
-        assertEquals(1,product.getItems().getFirst().getAmount());
+        assertEquals(Duration.ofDays(100),product.findPrivilege(1L).getDurationDays());
+        assertEquals(1,product.findItem(1L).getAmount());
     }
 }

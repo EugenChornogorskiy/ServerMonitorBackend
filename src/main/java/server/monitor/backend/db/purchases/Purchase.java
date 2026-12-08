@@ -3,17 +3,21 @@ package server.monitor.backend.db.purchases;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.data.repository.query.Param;
 import server.monitor.backend.db.products.Product;
 import server.monitor.backend.db.users.User;
 
 import java.time.Instant;
+import java.util.List;
 
 @Entity
 @Table(name = "purchases")
 @Getter
 @Setter
 @AllArgsConstructor
+@NoArgsConstructor
 public class Purchase {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

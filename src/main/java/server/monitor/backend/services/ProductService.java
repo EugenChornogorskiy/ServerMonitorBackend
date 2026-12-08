@@ -13,6 +13,7 @@ import server.monitor.backend.db.productItems.ProductItem;
 import server.monitor.backend.db.productPrivilege.ProductPrivilege;
 import server.monitor.backend.db.products.Product;
 import server.monitor.backend.db.products.ProductRepository;
+import server.monitor.backend.models.ProductToSend;
 
 import java.util.List;
 import java.util.Set;
@@ -28,12 +29,17 @@ public class ProductService {
         this.itemRepository = itemRepository;
         this.privilegeRepository = privilegeRepository;
     }
-    public List<Product> getAll(){
-        return productRepository.findAll();
+    public ProductToSend getProductById(long id) {
+        return productRepository.findWithDetails(id).orElseThrow(() -> new BusinessException(BusinessExceptionReason.PRODUCT_NOT_FOUND)).getProductToSend();
+    }
+    public List<ProductToSend> getAll(){
+        return productRepository.findAllWithDetails().stream()
+                .map(Product::getProductToSend)
+                .toList();
     }
     @Transactional
-    public void createProduct(ProductController.CreateProduct request){
-        Product product = productRepository.save(new Product(request.price()));
+    public long createProduct(ProductController.CreateProduct request){
+        Product product = productRepository.save(new Product(request.price(),request.name()));
         for (ProductController.ProductItem i : request.items()) {
             Item item = itemRepository.findById(i.id())
                     .orElseThrow(() -> new BusinessException(BusinessExceptionReason.ITEM_NOT_FOUND));
@@ -47,6 +53,7 @@ public class ProductService {
             product.getPrivileges().add(new ProductPrivilege(
                     new ProductPrivilege.Key(product.getId(), privilege.getId()), privilege, product, p.durationDays()));
         }
+        return productRepository.save(product).getId();
     }
     @Transactional
     public void deleteProduct(Long id) {
@@ -92,9 +99,8 @@ public class ProductService {
             product.getPrivileges().add(new ProductPrivilege(
                     new ProductPrivilege.Key(product.getId(), privilege.getId()), privilege, product, p.durationDays()));
         }
-        if (product.getPrice() != request.price()){
-            product.setPrice(request.price());
-        }
+        product.setPrice(request.price());
+        product.setName(request.name());
         productRepository.save(product);
     }
 }

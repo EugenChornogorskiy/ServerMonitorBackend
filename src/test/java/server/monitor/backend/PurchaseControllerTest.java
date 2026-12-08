@@ -63,7 +63,7 @@ class PurchaseControllerTest {
     private MockMvc mvc;
 
     private final User user = new User(1L, null,0L,"Riven","email","1111");
-    private final Product product = new Product(100L);
+    private final Product product = new Product(1L,100L,"my product");
     private final Purchase purchase = new Purchase(1L,user,product, Purchase.PurchaseStatus.OPEN,null,null,null,"1111");
     @Test
     void getPurchase() throws Exception {
@@ -94,7 +94,7 @@ class PurchaseControllerTest {
     @Test
     void getUserPurchases() throws Exception {
         when(userRepository.findByKeycloakId("kc-123")).thenReturn(Optional.of(user));
-        when(purchaseRepository.findByUserKeycloakId("kc-123")).thenReturn(List.of(purchase));
+        when(purchaseRepository.findByUserKeycloakIdWithProduct("kc-123")).thenReturn(List.of(purchase));
         mvc.perform(get("/purchase/user")
                         .with(oidcLogin()
                                 .idToken(token -> token.subject("kc-123"))
@@ -114,7 +114,7 @@ class PurchaseControllerTest {
     }
     @Test
     void getAllPurchases() throws Exception {
-        when(purchaseRepository.findAll()).thenReturn(List.of(purchase));
+        when(purchaseRepository.findAllWithProduct()).thenReturn(List.of(purchase));
         mvc.perform(get("/purchase/all")
                         .with(oidcLogin()
                                 .idToken(token -> token.subject("kc-123"))
@@ -130,7 +130,7 @@ class PurchaseControllerTest {
                   "productId": 1
                 }
                 """;
-        Product product = new Product(100L);
+        Product product = new Product(100L,"my product");
         product.setId(1L);
         when(userRepository.findByKeycloakId("kc-123")).thenReturn(Optional.of(user));
         when(productRepository.findById(1L)).thenReturn(Optional.of(product));
@@ -141,7 +141,7 @@ class PurchaseControllerTest {
                                 .authorities(new SimpleGrantedAuthority("ROLE_PLAYER")))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(json))
-                .andExpect(status().isOk());
+                .andExpect(status().isCreated());
     }
     @Test
     void createPurchaseUnknownProduct() throws Exception {

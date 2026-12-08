@@ -3,6 +3,7 @@ package server.monitor.backend.client;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import server.monitor.backend.*;
 import server.monitor.backend.models.Player;
@@ -28,7 +29,7 @@ public class PlayerController {
         this.printer = printer;
         this.playerService = playerService;
     }
-
+    @ResponseStatus(HttpStatus.CREATED)
     @PostMapping("/set")
     public ResponseDto<TasksResponse> players(@RequestBody SetPlayers body) {
         System.out.println("SET PLAYERS RECEIVED, players: " + body.players().size());
@@ -43,7 +44,6 @@ public class PlayerController {
         playerService.authorizePlayer(body);
         return new ResponseDto<>(
                 SuccessCode.RESOURCE_UPDATED, "Successfully fetched", null);
-
     }
     public record SetPlayers(@NotNull Map<UUID, Player> players) {}
     public record AuthorizePlayer(@NotNull UUID id, @NotBlank String code, @NotBlank String nickname) {}

@@ -23,6 +23,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -40,7 +41,7 @@ public class ClaimServiceTest {
     private final Privilege privilege = new Privilege(1L,"Premium","premium role", "premium");
     private final ProductPrivilege productPrivilege = new ProductPrivilege(new ProductPrivilege.Key(1L,1L),privilege,null,Duration.ofDays(30));
     private final ProductItem productItem = new ProductItem(new ProductItem.Key(1L,1L),null,item,1);
-    private final Product product = new Product(List.of(productItem),100L,List.of(productPrivilege));
+    private final Product product = new Product(Set.of(productItem),100L, Set.of(productPrivilege),"my product");
 
     @BeforeEach
     void setUp() {
