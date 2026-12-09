@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:replace="~{fragments :: nav}"></div>
+<h1>Products</h1>
+<p><a href="/panel/products/new">Add product</a> | <a href="/product/export">Download CSV</a></p>
+<table border="1">
+    <tr><th>ID</th><th>Name</th><th>Price</th><th>Version</th></tr>
+    <tr th:each="p : ${products}">
+        <td th:text="${p.id}"></td>
+        <td><a th:href="@{/panel/products/{id}(id=${p.id})}" th:text="${p.name}"></a></td>
+        <td th:text="${p.price}"></td>
+        <td th:text="${p.version}"></td>
+    </tr>
+</table>
+</body>
+</html>

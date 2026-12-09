@@ -3,7 +3,7 @@ package server.monitor.backend.services;
 import jakarta.transaction.Transactional;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Service;
-import server.monitor.backend.client.AuthController;
+import server.monitor.backend.controllers.AuthController;
 import server.monitor.backend.db.users.User;
 import server.monitor.backend.db.users.UserRepository;
 

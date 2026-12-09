@@ -10,27 +10,13 @@ import org.springframework.security.oauth2.client.registration.ClientRegistratio
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import server.monitor.backend.client.ProductController;
-import server.monitor.backend.client.UserController;
-import server.monitor.backend.db.items.Item;
-import server.monitor.backend.db.items.ItemRepository;
-import server.monitor.backend.db.privileges.Privilege;
-import server.monitor.backend.db.privileges.PrivilegeRepository;
-import server.monitor.backend.db.productItems.ProductItem;
-import server.monitor.backend.db.productPrivilege.ProductPrivilege;
-import server.monitor.backend.db.products.Product;
-import server.monitor.backend.db.products.ProductRepository;
-import server.monitor.backend.db.purchases.PurchaseRepository;
+import server.monitor.backend.controllers.UserController;
 import server.monitor.backend.db.users.User;
 import server.monitor.backend.db.users.UserRepository;
 import server.monitor.backend.security.KeycloakOidcUserService;
-import server.monitor.backend.security.SecurityConfig;
-import server.monitor.backend.services.ProductService;
 import server.monitor.backend.services.UserService;
 import tools.jackson.databind.ObjectMapper;
 
-import java.time.Duration;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 

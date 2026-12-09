@@ -2,7 +2,7 @@ package server.monitor.backend.services;
 
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
-import server.monitor.backend.client.ProductController;
+import server.monitor.backend.controllers.ProductController;
 import server.monitor.backend.core.handler.exception.BusinessException;
 import server.monitor.backend.core.handler.exception.BusinessExceptionReason;
 import server.monitor.backend.db.items.Item;
@@ -10,6 +10,7 @@ import server.monitor.backend.db.items.ItemRepository;
 import server.monitor.backend.db.privileges.Privilege;
 import server.monitor.backend.db.privileges.PrivilegeRepository;
 import server.monitor.backend.db.productItems.ProductItem;
+import server.monitor.backend.db.productItems.ProductItemRepository;
 import server.monitor.backend.db.productPrivilege.ProductPrivilege;
 import server.monitor.backend.db.products.Product;
 import server.monitor.backend.db.products.ProductRepository;
@@ -24,10 +25,12 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final ItemRepository itemRepository;
     private final PrivilegeRepository privilegeRepository;
-    public ProductService(ProductRepository productRepository,ItemRepository itemRepository,PrivilegeRepository privilegeRepository){
+    private final ProductItemRepository productItemRepository;
+    public ProductService(ProductRepository productRepository, ItemRepository itemRepository, PrivilegeRepository privilegeRepository, ProductItemRepository productItemRepository){
         this.productRepository = productRepository;
         this.itemRepository = itemRepository;
         this.privilegeRepository = privilegeRepository;
+        this.productItemRepository = productItemRepository;
     }
     public ProductToSend getProductById(long id) {
         return productRepository.findWithDetails(id).orElseThrow(() -> new BusinessException(BusinessExceptionReason.PRODUCT_NOT_FOUND)).getProductToSend();
@@ -65,6 +68,9 @@ public class ProductService {
     public void updateProduct(ProductController.UpdateProduct request){
         Product product = productRepository.findById(request.id())
                 .orElseThrow(() -> new BusinessException(BusinessExceptionReason.PRODUCT_NOT_FOUND));
+        if (!product.getVersion().equals(request.version())) {
+            throw new BusinessException(BusinessExceptionReason.VERSION_CONFLICT);
+        }
         Set<Long> itemIds = request.items().stream()
                 .map(ProductController.ProductItem::id)
                 .collect(Collectors.toSet());
@@ -102,5 +108,14 @@ public class ProductService {
         product.setPrice(request.price());
         product.setName(request.name());
         productRepository.save(product);
+    }
+    @Transactional
+    public void addItem(long id, ProductController.AddItem request){
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new BusinessException(BusinessExceptionReason.PRODUCT_NOT_FOUND));
+        Item item = itemRepository.findById(request.itemId())
+                .orElseThrow(() -> new BusinessException(BusinessExceptionReason.ITEM_NOT_FOUND));
+        ProductItem productItem = new ProductItem(product,item,request.amount());
+        productItemRepository.save(productItem);
     }
 }

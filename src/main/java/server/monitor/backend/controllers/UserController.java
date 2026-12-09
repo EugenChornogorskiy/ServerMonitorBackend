@@ -1,11 +1,8 @@
-package server.monitor.backend.client;
+package server.monitor.backend.controllers;
 
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.Size;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.web.bind.annotation.*;
-import server.monitor.backend.*;
 import server.monitor.backend.db.users.User;
 import server.monitor.backend.services.UserService;
 import server.monitor.backend.shared.dto.ResponseDto;

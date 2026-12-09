@@ -1,4 +1,4 @@
-package server.monitor.backend.client;
+package server.monitor.backend.controllers;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -8,7 +8,6 @@ import org.springframework.web.bind.annotation.*;
 import server.monitor.backend.*;
 import server.monitor.backend.models.Player;
 import server.monitor.backend.models.Task;
-import server.monitor.backend.services.ClaimService;
 import server.monitor.backend.services.PlayerService;
 import server.monitor.backend.services.TaskService;
 import server.monitor.backend.shared.dto.ResponseDto;

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:replace="~{fragments :: nav}"></div>
+<h1>Purchases</h1>
+
+<p th:if="${success}" th:text="${success}" style="color: green"></p>
+<p th:if="${error}" th:text="${error}" style="color: red"></p>
+
+<!-- фільтр -->
+<form method="get" action="/panel/purchases">
+    Status:
+    <select name="status">
+        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == status}"></option>
+    </select>
+    Size: <input type="number" name="size" th:value="${result.size}" min="1">
+    <button type="submit">Filter</button>
+</form>
+
+<p>
+    Found: <b th:text="${result.totalElements}"></b> |
+    Page <b th:text="${result.page + 1}"></b> of <b th:text="${result.totalPages}"></b>
+</p>
+
+<table border="1">
+    <tr><th>ID</th><th>Product</th><th>Status</th><th>Opened</th><th>Closed</th></tr>
+    <tr th:each="p : ${result.content}">
+        <td th:text="${p.id}"></td>
+        <td th:text="${p.product.name}"></td>
+        <td th:text="${p.status}"></td>
+        <td th:text="${p.openedAt}"></td>
+        <td th:text="${p.closedAt}"></td>
+    </tr>
+</table>
+
+<!-- сторінки -->
+<p>
+    <a th:if="${result.page > 0}"
+       th:href="@{/panel/purchases(status=${status}, page=${result.page - 1}, size=${result.size})}">← Prev</a>
+    <a th:if="${result.page + 1 < result.totalPages}"
+       th:href="@{/panel/purchases(status=${status}, page=${result.page + 1}, size=${result.size})}">Next →</a>
+</p>
+
+<h2>New purchase</h2>
+<p th:unless="${loggedIn}">You need to <a href="/oauth2/authorization/keycloak">log in</a> to create a purchase.</p>
+<form th:if="${loggedIn}" th:action="@{/panel/purchases}" method="post">
+    <select name="productId">
+        <option th:each="pr : ${products}" th:value="${pr.id}" th:text="${pr.name + ' (' + pr.price + ')'}"></option>
+    </select>
+    <button type="submit">Buy</button>
+</form>
+</body>
+</html>

@@ -6,13 +6,17 @@ spring:
       connect-timeout: 1s
       read-timeout: 1s
   datasource:
-    url: jdbc:postgresql://localhost:5432/ServerMonitor
+    url: jdbc:postgresql://localhost:5433/ServerMonitor
     username: postgres
     password: 1777
   level:
     root: warn
     org.springframework.boot.web.embedded.tomcat: info
     server.monitor.backend: info
+files:
+  max-size: 2097152
+pages:
+  max-page-size: 50
 server-monitor:
     http-key: "mykey"
     ttl: 30

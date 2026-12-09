@@ -11,7 +11,7 @@ import org.springframework.security.oauth2.client.registration.ClientRegistratio
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import server.monitor.backend.client.TaskController;
+import server.monitor.backend.controllers.TaskController;
 import server.monitor.backend.db.users.UserRepository;
 import server.monitor.backend.security.KeycloakOidcUserService;
 import server.monitor.backend.security.SecurityConfig;

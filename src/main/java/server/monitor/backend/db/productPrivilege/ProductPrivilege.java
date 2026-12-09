@@ -8,6 +8,8 @@ import lombok.Setter;
 import server.monitor.backend.db.privileges.Privilege;
 import server.monitor.backend.db.productItems.ProductItem;
 import server.monitor.backend.db.products.Product;
+import server.monitor.backend.models.PrivilegeToSend;
+import server.monitor.backend.models.ProductPrivilegeToSend;
 
 import java.io.Serializable;
 import java.time.Duration;
@@ -36,6 +38,12 @@ public class ProductPrivilege {
         this.privilege = privilege;
         this.product = product;
         this.id = id;
+    }
+    public ProductPrivilegeToSend getProductPrivilegeToSend(){
+        return new ProductPrivilegeToSend(
+                this.privilege.getPrivilegeToSend(),
+                this.durationDays
+        );
     }
 
 }

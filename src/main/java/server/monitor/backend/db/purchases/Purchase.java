@@ -8,6 +8,7 @@ import lombok.Setter;
 import org.springframework.data.repository.query.Param;
 import server.monitor.backend.db.products.Product;
 import server.monitor.backend.db.users.User;
+import server.monitor.backend.models.PurchaseToSend;
 
 import java.time.Instant;
 import java.util.List;
@@ -52,5 +53,15 @@ public class Purchase {
         OPEN,
         CLOSED,
         CLAIMED
+    }
+    public PurchaseToSend getPurchaseToSend(){
+        return new PurchaseToSend(
+                this.id,
+                this.product.getProductToSend(),
+                this.status,
+                this.claimed_at,
+                this.opened_at,
+                this.closed_at
+        );
     }
 }

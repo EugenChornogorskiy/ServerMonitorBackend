@@ -1,8 +1,7 @@
 package server.monitor.backend.services;
 
-import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
-import server.monitor.backend.client.UserController;
+import server.monitor.backend.controllers.UserController;
 import server.monitor.backend.core.handler.exception.BusinessException;
 import server.monitor.backend.core.handler.exception.BusinessExceptionReason;
 import server.monitor.backend.db.users.User;

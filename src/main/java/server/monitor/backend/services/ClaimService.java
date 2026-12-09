@@ -3,7 +3,7 @@ package server.monitor.backend.services;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import server.monitor.backend.client.PurchaseController;
+import server.monitor.backend.controllers.PurchaseController;
 import server.monitor.backend.core.handler.exception.BusinessException;
 import server.monitor.backend.core.handler.exception.BusinessExceptionReason;
 import server.monitor.backend.db.purchases.Purchase;

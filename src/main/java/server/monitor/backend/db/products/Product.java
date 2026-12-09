@@ -8,9 +8,7 @@ import server.monitor.backend.db.productItems.ProductItem;
 import server.monitor.backend.db.productPrivilege.ProductPrivilege;
 import server.monitor.backend.models.*;
 
-import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 import static jakarta.persistence.CascadeType.ALL;
@@ -34,6 +32,9 @@ public class Product {
     private Set<ProductPrivilege> privileges = new HashSet<>();
 
     private long price;
+
+    @Version
+    private Long version;
 
     public Product(Set<ProductItem> items, long price,Set<ProductPrivilege> privileges,String name) {
         this.price = price;
@@ -61,16 +62,13 @@ public class Product {
         return new ProductToSend(this.id,
                 this.name,
                 this.items.stream()
-                        .map(i -> new ProductItemToSend(
-                                new ItemToSend(i.getItem().getId(),i.getItem().getMaterial(),i.getItem().getDescription(),i.getItem().getItemName()),
-                                i.getAmount()))
+                        .map(ProductItem::getProductItemToSend)
                         .toList(),
                 this.privileges.stream()
-                .map(pr -> new ProductPrivilegeToSend(
-                        new PrivilegeToSend(pr.getPrivilege().getId(),pr.getPrivilege().getName(),pr.getPrivilege().getDescription(),pr.getPrivilege().getType()),
-                        pr.getDurationDays()))
+                .map(ProductPrivilege::getProductPrivilegeToSend)
                 .toList(),
-                this.price
+                this.price,
+                this.version
         );
     }
 }

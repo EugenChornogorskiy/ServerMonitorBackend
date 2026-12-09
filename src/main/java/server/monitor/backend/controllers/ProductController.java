@@ -1,4 +1,4 @@
-package server.monitor.backend.client;
+package server.monitor.backend.controllers;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
@@ -6,8 +6,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import server.monitor.backend.Printer;
-import server.monitor.backend.db.items.Item;
-import server.monitor.backend.db.privileges.Privilege;
 import server.monitor.backend.models.ProductToSend;
 import server.monitor.backend.services.ProductService;
 import server.monitor.backend.shared.dto.ResponseDto;
@@ -22,7 +20,7 @@ import java.util.List;
 public class ProductController {
     public Printer printer;
     private final ProductService productService;
-    public ProductController(Printer printer,ProductService productService) {
+    public ProductController(Printer printer, ProductService productService) {
         this.printer = printer;
         this.productService = productService;
     }
@@ -56,6 +54,14 @@ public class ProductController {
         return new ResponseDto<>(
                 SuccessCode.RESOURCE_DELETED, "Successfully deleted", null);
     }
+    @ResponseStatus(HttpStatus.CREATED)
+    @PostMapping("/item/add/{id}")
+    public ResponseEntity<ResponseDto<Void>> createProduct(@PathVariable long id, @Valid @RequestBody AddItem body) {
+        productService.addItem(id,body);
+        return ResponseEntity.created(URI.create("/api/item/add/" + id))
+                .body(new ResponseDto<>(SuccessCode.RESOURCE_CREATED, "Successfully created", null));
+    }
+    public record AddItem(long itemId, @Positive int amount) {}
     public record CreateProduct(@NotNull @Size(min = 3, max = 30) String name,
                                 List<ProductItem> items,
                                 List<ProductPrivilege> privileges,
@@ -65,7 +71,8 @@ public class ProductController {
                                 @NotNull @Size(min = 3, max = 30) String name,
                                 List<ProductItem> items,
                                 List<ProductPrivilege> privileges,
-                                @Min(value = 10) @Max(value = 10000) long price){
+                                @Min(value = 10) @Max(value = 10000) long price,
+                                @NotNull Long version){
     }
     public record ProductItem(long id, @Positive(message = "Amount must be positive") int amount){}
     public record ProductPrivilege(long id, Duration durationDays){}

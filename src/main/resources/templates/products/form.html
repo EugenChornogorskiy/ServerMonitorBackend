@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:replace="~{fragments :: nav}"></div>
+<h1>New product</h1>
+<form th:action="@{/panel/products}" th:object="${form}" method="post">
+    <label>Name <input th:field="*{name}"></label>
+    <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+    <br>
+    <label>Price <input th:field="*{price}" type="number"></label>
+    <span th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></span>
+    <br>
+    <button type="submit">Save</button>
+</form>
+</body>
+</html>

@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import server.monitor.backend.db.items.Item;
 import server.monitor.backend.db.products.Product;
+import server.monitor.backend.models.ProductItemToSend;
 
 import java.io.Serializable;
 @Entity
@@ -24,4 +25,17 @@ public class ProductItem {
 
     @Embeddable
     public record Key(Long productId, Long itemId) implements Serializable {}
+    public ProductItemToSend getProductItemToSend(){
+        return new ProductItemToSend(
+                this.item.getItemToSend(),
+                this.amount
+        );
+    }
+
+    public ProductItem(Product product, Item item, int amount) {
+        this.product = product;
+        this.item = item;
+        this.amount = amount;
+        this.id = new Key(product.getId(),item.getId());
+    }
 }

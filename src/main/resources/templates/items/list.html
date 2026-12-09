@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:replace="~{fragments :: nav}"></div>
+<h1>All product items</h1>
+<table border="1">
+    <tr><th>Product</th><th>Item</th><th>Amount</th></tr>
+    <tr th:each="r : ${rows}">
+        <td><a th:href="@{/panel/products/{id}(id=${r.productId})}" th:text="${r.productName}"></a></td>
+        <td th:text="${r.item.material}"></td>
+        <td th:text="${r.amount}"></td>
+    </tr>
+</table>
+</body>
+</html>

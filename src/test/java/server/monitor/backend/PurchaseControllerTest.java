@@ -10,7 +10,7 @@ import org.springframework.security.oauth2.client.registration.ClientRegistratio
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import server.monitor.backend.client.PurchaseController;
+import server.monitor.backend.controllers.PurchaseController;
 import server.monitor.backend.db.products.Product;
 import server.monitor.backend.db.products.ProductRepository;
 import server.monitor.backend.db.purchases.Purchase;
@@ -46,6 +46,9 @@ class PurchaseControllerTest {
 
     @MockitoBean
     private CodeGenerator codeGenerator;
+
+    @MockitoBean
+    private PurchaseLogService purchaseLogService;
 
     @MockitoBean
     private ClaimService claimService;

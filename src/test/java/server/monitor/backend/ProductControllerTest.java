@@ -10,12 +10,13 @@ import org.springframework.security.oauth2.client.registration.ClientRegistratio
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import server.monitor.backend.client.ProductController;
+import server.monitor.backend.controllers.ProductController;
 import server.monitor.backend.db.items.Item;
 import server.monitor.backend.db.items.ItemRepository;
 import server.monitor.backend.db.privileges.Privilege;
 import server.monitor.backend.db.privileges.PrivilegeRepository;
 import server.monitor.backend.db.productItems.ProductItem;
+import server.monitor.backend.db.productItems.ProductItemRepository;
 import server.monitor.backend.db.productPrivilege.ProductPrivilege;
 import server.monitor.backend.db.products.Product;
 import server.monitor.backend.db.products.ProductRepository;
@@ -49,6 +50,9 @@ public class ProductControllerTest {
 
     @MockitoBean
     private ProductRepository productRepository;
+
+    @MockitoBean
+    private ProductItemRepository productItemRepository;
 
     @MockitoBean
     private ItemRepository itemRepository;
@@ -173,6 +177,7 @@ public class ProductControllerTest {
     @Test
     void updateProduct() throws Exception {
         Product product = new Product(100L,"my product");
+        product.setVersion(1L);
         product.setPrivileges(new HashSet<>(Set.of(new ProductPrivilege(new ProductPrivilege.Key(1L,1L),privilege,product,Duration.ofDays(10)))));
         product.setItems(new HashSet<>(Set.of(new ProductItem(new ProductItem.Key(1L,1L),product,item,10))));
         product.setId(1L);
@@ -190,7 +195,8 @@ public class ProductControllerTest {
                     "items": [{"id": "1", "amount":"1"},{"id": "2", "amount":"10"}],
                     "privileges": [{"id": "1", "durationDays":"P100D"},{"id": "2", "durationDays":"P20D"}],
                     "price": "1000",
-                    "name": "Riven1"
+                    "name": "Riven1",
+                    "version": "1"
                 }
                 """;
         mvc.perform(patch("/product/edit")

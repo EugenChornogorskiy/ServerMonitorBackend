@@ -8,6 +8,7 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.annotation.web.configurers.CsrfConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -28,13 +29,13 @@ import java.util.*;
 @EnableMethodSecurity
 public class SecurityConfig {
     private static final String[] AUTH_WHITELIST = {
-            "/auth/**","/product/all",
+            "/auth/**","/product/all","/panel/**","/product/export", "/product/files/**", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**",
     };
     private static final String[] AUTH_PLAYER = {
-            "/purchase/create","/purchase/user","/user/profile",
+            "/purchase/create","/purchase/user","/user/profile","/purchase/{status}",
     };
     private static final String[] AUTH_ADMIN = {
-            "/task/set","/purchase/all","/product/create","/product/edit","/product/delete/{id}","/user/all",
+            "/task/set","/purchase/all","/user/all","/product/**",
     };
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -66,7 +67,7 @@ public class SecurityConfig {
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .logout(l -> l.logoutSuccessHandler(keycloakLogout(clients)))
-                .csrf(csrf -> csrf.spa());
+                .csrf(CsrfConfigurer::spa);
         return http.build();
     }
 

@@ -1,9 +1,8 @@
 package server.monitor.backend.services;
 
 
-import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
-import server.monitor.backend.client.TaskController;
+import server.monitor.backend.controllers.TaskController;
 import server.monitor.backend.models.Task;
 
 import java.util.*;

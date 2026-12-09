@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="nav">
+    <a href="/panel/products">Products</a> |
+    <a href="/panel/items">All items</a> |
+    <a href="/panel/purchases">Purchases</a> |
+    <a href="/product/export">Export CSV</a> |
+    <a href="/swagger-ui.html">Swagger</a> |
+    <a href="/oauth2/authorization/keycloak">Login</a>
+    <form th:action="@{/logout}" method="post" style="display:inline">
+        <button type="submit">Logout</button>
+    </form>
+    <hr>
+</nav>
+</body>
+</html>
