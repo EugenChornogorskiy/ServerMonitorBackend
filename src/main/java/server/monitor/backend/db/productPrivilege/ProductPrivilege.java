@@ -25,13 +25,13 @@ public class ProductPrivilege {
     private Product product;
     @ManyToOne(fetch = FetchType.LAZY) @MapsId("privilegeId")
     private Privilege privilege;
-    private Duration durationDays;
+    private Long durationDays;
     private String name;
 
     @Embeddable
     public record Key(Long productId, Long privilegeId) implements Serializable {}
 
-    public ProductPrivilege(ProductPrivilege.Key id, Privilege privilege, Product product, Duration durationDays) {
+    public ProductPrivilege(ProductPrivilege.Key id, Privilege privilege, Product product, Long durationDays) {
         this.durationDays = durationDays;
         this.privilege = privilege;
         this.product = product;

@@ -2,7 +2,7 @@ package server.monitor.backend.services;
 
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
-import server.monitor.backend.client.PurchaseController;
+import server.monitor.backend.controllers.PurchaseController;
 import server.monitor.backend.core.handler.exception.BusinessException;
 import server.monitor.backend.core.handler.exception.BusinessExceptionReason;
 import server.monitor.backend.db.products.Product;
@@ -38,11 +38,9 @@ public class PurchaseService {
     }
     public List<PurchaseToSend> getPurchasesByUser(String sub){
         userRepository.findByKeycloakId(sub).orElseThrow(() -> new BusinessException(BusinessExceptionReason.USER_NOT_FOUND));
-        return purchaseRepository.findByUserKeycloakIdWithProduct(sub).stream().map(p ->
-                new PurchaseToSend(p.getId(),p.getProduct().getProductToSend(),p.getStatus(),p.getClaimed_at(),p.getOpened_at(),p.getClosed_at())).toList();
+        return purchaseRepository.findByUserKeycloakIdWithProduct(sub).stream().map(PurchaseToSend::new).toList();
     }
     public List<PurchaseToSend> getAll(){
-        return purchaseRepository.findAllWithProduct().stream().map(p ->
-                new PurchaseToSend(p.getId(),p.getProduct().getProductToSend(),p.getStatus(),p.getClaimed_at(),p.getOpened_at(),p.getClosed_at())).toList();
+        return purchaseRepository.findAllWithProduct().stream().map(PurchaseToSend::new).toList();
     }
 }

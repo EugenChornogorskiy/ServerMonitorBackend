@@ -1,4 +1,4 @@
-package server.monitor.backend.client;
+package server.monitor.backend.controllers;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -7,19 +7,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.web.bind.annotation.*;
-import server.monitor.backend.Printer;
-import server.monitor.backend.db.products.Product;
-import server.monitor.backend.db.purchases.Purchase;
-import server.monitor.backend.db.users.User;
-import server.monitor.backend.models.ProductToSend;
 import server.monitor.backend.models.PurchaseToSend;
 import server.monitor.backend.services.ClaimService;
 import server.monitor.backend.services.PurchaseService;
-import server.monitor.backend.services.TaskService;
 import server.monitor.backend.shared.dto.ResponseDto;
 import server.monitor.backend.shared.enums.SuccessCode;
 
-import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 

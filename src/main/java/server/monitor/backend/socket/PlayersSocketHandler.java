@@ -1,4 +1,4 @@
-package server.monitor.backend.services;
+package server.monitor.backend.socket;
 
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.CloseStatus;
@@ -6,6 +6,7 @@ import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.ConcurrentWebSocketSessionDecorator;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
+import server.monitor.backend.services.PlayerService;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.Map;

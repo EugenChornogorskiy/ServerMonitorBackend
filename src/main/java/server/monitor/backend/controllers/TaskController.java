@@ -1,4 +1,4 @@
-package server.monitor.backend.client;
+package server.monitor.backend.controllers;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -39,6 +39,10 @@ public class TaskController {
         if (body.success()) {
             taskManager.clear(body.id);
         }
+        else {
+            System.out.println("TASK FAILED: " + body.reason());
+            taskManager.clear(body.id);
+        }
         printer.printPlayers();
         return new ResponseDto<>(
                 SuccessCode.RESOURCE_UPDATED, "Successfully updated", null);
@@ -49,5 +53,5 @@ public class TaskController {
             @NotNull(message = "Invalid player id") UUID player_id,
             @NotNull(message = "Invalid arguments") Map<String,String> arguments
     ) {}
-    public record TaskStatus(@NotNull(message = "Invalid player id") UUID id, boolean success) {}
+    public record TaskStatus(@NotNull(message = "Invalid player id") UUID id, boolean success,String reason) {}
 }

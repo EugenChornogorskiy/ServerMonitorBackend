@@ -4,8 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
-import server.monitor.backend.client.PurchaseController;
+import server.monitor.backend.controllers.PurchaseController;
 import server.monitor.backend.core.handler.exception.BusinessException;
 import server.monitor.backend.db.privileges.Privilege;
 import server.monitor.backend.db.productItems.ProductItem;
@@ -39,7 +38,7 @@ public class ClaimServiceTest {
     private final User user = new User(1L,UUID.randomUUID(),0L,"Riven","player@email.com","1111");
     private final Item item = new Item(1L,"DIAMOND_SWORD","sword","diamond sword");
     private final Privilege privilege = new Privilege(1L,"Premium","premium role", "premium");
-    private final ProductPrivilege productPrivilege = new ProductPrivilege(new ProductPrivilege.Key(1L,1L),privilege,null,Duration.ofDays(30));
+    private final ProductPrivilege productPrivilege = new ProductPrivilege(new ProductPrivilege.Key(1L,1L),privilege,null,30L);
     private final ProductItem productItem = new ProductItem(new ProductItem.Key(1L,1L),null,item,1);
     private final Product product = new Product(Set.of(productItem),100L, Set.of(productPrivilege),"my product");
 

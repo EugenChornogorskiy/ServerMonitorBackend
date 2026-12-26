@@ -1,4 +1,4 @@
-package server.monitor.backend.client;
+package server.monitor.backend.controllers;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -8,11 +8,11 @@ import org.springframework.web.bind.annotation.*;
 import server.monitor.backend.*;
 import server.monitor.backend.models.Player;
 import server.monitor.backend.models.Task;
-import server.monitor.backend.services.ClaimService;
 import server.monitor.backend.services.PlayerService;
 import server.monitor.backend.services.TaskService;
 import server.monitor.backend.shared.dto.ResponseDto;
 import server.monitor.backend.shared.enums.SuccessCode;
+import server.monitor.backend.socket.PlayersSocketHandler;
 
 import java.util.Map;
 import java.util.UUID;
@@ -23,17 +23,21 @@ public class PlayerController {
     private final Printer printer;
     private final TaskService taskManager;
     private final PlayerService playerService;
+    private final PlayersSocketHandler playersSocketHandler;
 
-    public PlayerController(Printer printer, TaskService taskManager, server.monitor.backend.services.PlayerService playerService ) {
+    public PlayerController(Printer printer, TaskService taskManager,
+                            server.monitor.backend.services.PlayerService playerService, PlayersSocketHandler playersSocketHandler ) {
         this.taskManager = taskManager;
         this.printer = printer;
         this.playerService = playerService;
+        this.playersSocketHandler = playersSocketHandler;
+
     }
-    @ResponseStatus(HttpStatus.CREATED)
     @PostMapping("/set")
     public ResponseDto<TasksResponse> players(@RequestBody SetPlayers body) {
         System.out.println("SET PLAYERS RECEIVED, players: " + body.players().size());
         playerService.convert(body);
+        playersSocketHandler.broadcast();
         printer.printPlayers();
         return new ResponseDto<>(
                 SuccessCode.RESOURCE_CREATED, "Successfully created", new TasksResponse(taskManager.getTasks()));

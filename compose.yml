@@ -16,9 +16,20 @@ services:
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HTTP_PORT: 8180
     ports:
-      - "8180:8080"
+      - "8180:8180"
     volumes:
       - ./keycloak:/opt/keycloak/data/import
+  backend:
+    build: .
+    restart: on-failure
+    depends_on: [postgres, keycloak]
+    ports:
+      - "3001:3001"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ServerMonitor
+      SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_KEYCLOAK_ISSUERURI: http://keycloak:8180/realms/server-monitor
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI: http://keycloak:8180/realms/server-monitor
 volumes:
   pgdata:

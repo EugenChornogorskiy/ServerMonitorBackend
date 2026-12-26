@@ -19,7 +19,7 @@ import org.springframework.security.oauth2.client.registration.ClientRegistratio
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import server.monitor.backend.client.PlayerController;
+import server.monitor.backend.controllers.PlayerController;
 import server.monitor.backend.core.handler.exception.BusinessException;
 import server.monitor.backend.core.handler.exception.BusinessExceptionReason;
 import server.monitor.backend.db.users.User;
@@ -28,6 +28,7 @@ import server.monitor.backend.security.KeycloakOidcUserService;
 import server.monitor.backend.security.SecurityConfig;
 import server.monitor.backend.services.PlayerService;
 import server.monitor.backend.services.TaskService;
+import server.monitor.backend.socket.PlayersSocketHandler;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -45,6 +46,9 @@ class PlayerControllerTest {
 
     @MockitoBean
     private PlayerService playerService;
+
+    @MockitoBean
+    private PlayersSocketHandler playersSocketHandler;
 
     @Autowired
     private MockMvc mvc;
@@ -86,7 +90,7 @@ class PlayerControllerTest {
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_PLUGIN")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
-                .andExpect(status().isCreated());
+                .andExpect(status().isOk());
     }
     @Test
     void authorizeUnknownPlayer() throws Exception {

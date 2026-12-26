@@ -1,4 +1,4 @@
-package server.monitor.backend.client;
+package server.monitor.backend.controllers;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
@@ -6,8 +6,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import server.monitor.backend.Printer;
-import server.monitor.backend.db.items.Item;
-import server.monitor.backend.db.privileges.Privilege;
 import server.monitor.backend.models.ProductToSend;
 import server.monitor.backend.services.ProductService;
 import server.monitor.backend.shared.dto.ResponseDto;
@@ -68,5 +66,5 @@ public class ProductController {
                                 @Min(value = 10) @Max(value = 10000) long price){
     }
     public record ProductItem(long id, @Positive(message = "Amount must be positive") int amount){}
-    public record ProductPrivilege(long id, Duration durationDays){}
+    public record ProductPrivilege(long id, Long durationDays){}
 }

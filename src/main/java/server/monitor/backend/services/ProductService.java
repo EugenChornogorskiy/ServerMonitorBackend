@@ -2,7 +2,7 @@ package server.monitor.backend.services;
 
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
-import server.monitor.backend.client.ProductController;
+import server.monitor.backend.controllers.ProductController;
 import server.monitor.backend.core.handler.exception.BusinessException;
 import server.monitor.backend.core.handler.exception.BusinessExceptionReason;
 import server.monitor.backend.db.items.Item;
@@ -30,11 +30,12 @@ public class ProductService {
         this.privilegeRepository = privilegeRepository;
     }
     public ProductToSend getProductById(long id) {
-        return productRepository.findWithDetails(id).orElseThrow(() -> new BusinessException(BusinessExceptionReason.PRODUCT_NOT_FOUND)).getProductToSend();
+        Product product = productRepository.findWithDetails(id).orElseThrow(() -> new BusinessException(BusinessExceptionReason.PRODUCT_NOT_FOUND));
+        return new ProductToSend(product);
     }
     public List<ProductToSend> getAll(){
         return productRepository.findAllWithDetails().stream()
-                .map(Product::getProductToSend)
+                .map(ProductToSend::new)
                 .toList();
     }
     @Transactional

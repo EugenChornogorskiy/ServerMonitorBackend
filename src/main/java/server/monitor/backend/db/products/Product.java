@@ -57,20 +57,4 @@ public class Product {
     public ProductPrivilege findPrivilege(long id){
         return privileges.stream().filter(pi -> pi.getPrivilege().getId().equals(id)).findFirst().orElse(null);
     }
-    public ProductToSend getProductToSend(){
-        return new ProductToSend(this.id,
-                this.name,
-                this.items.stream()
-                        .map(i -> new ProductItemToSend(
-                                new ItemToSend(i.getItem().getId(),i.getItem().getMaterial(),i.getItem().getDescription(),i.getItem().getItemName()),
-                                i.getAmount()))
-                        .toList(),
-                this.privileges.stream()
-                .map(pr -> new ProductPrivilegeToSend(
-                        new PrivilegeToSend(pr.getPrivilege().getId(),pr.getPrivilege().getName(),pr.getPrivilege().getDescription(),pr.getPrivilege().getType()),
-                        pr.getDurationDays()))
-                .toList(),
-                this.price
-        );
-    }
 }

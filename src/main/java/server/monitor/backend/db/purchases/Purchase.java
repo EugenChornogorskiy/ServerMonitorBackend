@@ -37,7 +37,7 @@ public class Purchase {
     private Instant claimed_at;
     private Instant opened_at;
     private Instant closed_at;
-    @Column(nullable = false, unique = true, length = 8)
+    @Column(unique = true, length = 8)
     private String code;
 
     public Purchase(User user, Product product, PurchaseStatus status, Instant opened_at, String code) {

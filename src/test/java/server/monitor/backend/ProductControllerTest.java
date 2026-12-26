@@ -10,7 +10,7 @@ import org.springframework.security.oauth2.client.registration.ClientRegistratio
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import server.monitor.backend.client.ProductController;
+import server.monitor.backend.controllers.ProductController;
 import server.monitor.backend.db.items.Item;
 import server.monitor.backend.db.items.ItemRepository;
 import server.monitor.backend.db.privileges.Privilege;
@@ -99,7 +99,7 @@ public class ProductControllerTest {
         String json = """
                 {
                     "items": [{"id": "1", "amount":"1"}],
-                    "privileges": [{"id": "1", "durationDays":"P10D"}],
+                    "privileges": [{"id": "1", "durationDays":"10"}],
                     "price": "100",
                     "name": "Riven"
                 }
@@ -113,7 +113,7 @@ public class ProductControllerTest {
         assertEquals(1,product.getItems().size());
         assertEquals(1,product.getPrivileges().size());
         assertEquals(100,product.getPrice());
-        assertEquals(Duration.ofDays(10),product.findPrivilege(1L).getDurationDays());
+        assertEquals(10L,product.findPrivilege(1L).getDurationDays());
     }
     @Test
     void createProductUnknownItem() throws Exception {
@@ -123,7 +123,7 @@ public class ProductControllerTest {
         String json = """
                 {
                     "items": [{"id": "1", "amount":"1"}],
-                    "privileges": [{"id": "1", "durationDays":"P10D"}],
+                    "privileges": [{"id": "1", "durationDays":"10"}],
                     "price": "100",
                     "name": "Riven"
                 }
@@ -143,7 +143,7 @@ public class ProductControllerTest {
         String json = """
                 {
                     "items": [{"id": "1", "amount":"1"}],
-                    "privileges": [{"id": "1", "durationDays":"P10D"}],
+                    "privileges": [{"id": "1", "durationDays":"10"}],
                     "price": "100",
                     "name": "Riven"
                 }
@@ -173,7 +173,7 @@ public class ProductControllerTest {
     @Test
     void updateProduct() throws Exception {
         Product product = new Product(100L,"my product");
-        product.setPrivileges(new HashSet<>(Set.of(new ProductPrivilege(new ProductPrivilege.Key(1L,1L),privilege,product,Duration.ofDays(10)))));
+        product.setPrivileges(new HashSet<>(Set.of(new ProductPrivilege(new ProductPrivilege.Key(1L,1L),privilege,product,10L))));
         product.setItems(new HashSet<>(Set.of(new ProductItem(new ProductItem.Key(1L,1L),product,item,10))));
         product.setId(1L);
 
@@ -188,7 +188,7 @@ public class ProductControllerTest {
                 {
                     "id": "1",
                     "items": [{"id": "1", "amount":"1"},{"id": "2", "amount":"10"}],
-                    "privileges": [{"id": "1", "durationDays":"P100D"},{"id": "2", "durationDays":"P20D"}],
+                    "privileges": [{"id": "1", "durationDays":"100"},{"id": "2", "durationDays":"20"}],
                     "price": "1000",
                     "name": "Riven1"
                 }
@@ -201,7 +201,7 @@ public class ProductControllerTest {
         assertEquals(2,product.getItems().size());
         assertEquals(2,product.getPrivileges().size());
         assertEquals(1000,product.getPrice());
-        assertEquals(Duration.ofDays(100),product.findPrivilege(1L).getDurationDays());
+        assertEquals(100L,product.findPrivilege(1L).getDurationDays());
         assertEquals(1,product.findItem(1L).getAmount());
     }
 }
