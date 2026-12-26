@@ -34,7 +34,7 @@ public class SecurityConfig {
             "/purchase/create","/purchase/user","/user/profile",
     };
     private static final String[] AUTH_ADMIN = {
-            "/task/create","/purchase/all","/product/create","/product/edit","/product/delete/{id}","/user/all","/item/**","/privilege/**"
+            "/task/create","/ws/players","/purchase/all","/product/create","/product/edit","/product/delete/{id}","/user/all","/item/**","/privilege/**"
     };
     @Bean
     public PasswordEncoder passwordEncoder() {
