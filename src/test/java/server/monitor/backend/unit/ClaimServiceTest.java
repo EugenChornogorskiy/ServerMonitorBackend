@@ -1,4 +1,4 @@
-package server.monitor.backend;
+package server.monitor.backend.unit;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,7 +17,6 @@ import server.monitor.backend.db.users.User;
 import server.monitor.backend.db.users.UserRepository;
 import server.monitor.backend.services.ClaimService;
 
-import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;

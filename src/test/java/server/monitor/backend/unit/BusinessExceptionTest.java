@@ -1,4 +1,4 @@
-package server.monitor.backend;
+package server.monitor.backend.unit;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;

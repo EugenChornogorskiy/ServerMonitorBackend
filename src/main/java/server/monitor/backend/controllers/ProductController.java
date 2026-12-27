@@ -12,7 +12,6 @@ import server.monitor.backend.shared.dto.ResponseDto;
 import server.monitor.backend.shared.enums.SuccessCode;
 
 import java.net.URI;
-import java.time.Duration;
 import java.util.List;
 
 @RestController
@@ -35,10 +34,10 @@ public class ProductController {
                 SuccessCode.RESPONSE_SUCCESSFUL, "Successfully fetched", productService.getProductById(id));
     }
     @ResponseStatus(HttpStatus.CREATED)
-    @PostMapping("/create")
+    @PostMapping
     public ResponseEntity<ResponseDto<Void>> createProduct(@Valid @RequestBody CreateProduct body) {
         long id = productService.createProduct(body);
-        return ResponseEntity.created(URI.create("/api/product/create/" + id))
+        return ResponseEntity.created(URI.create("/api/product/" + id))
                 .body(new ResponseDto<>(SuccessCode.RESOURCE_CREATED, "Successfully created", null));
     }
     @PatchMapping("/edit")

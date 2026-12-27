@@ -1,9 +1,10 @@
 package server.monitor.backend.controllers;
 
+import jakarta.validation.constraints.NotBlank;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import server.monitor.backend.Printer;
 import server.monitor.backend.models.ProductItemToSend;
-import server.monitor.backend.models.ProductPrivilegeToSend;
 import server.monitor.backend.services.ItemService;
 import server.monitor.backend.shared.dto.ResponseDto;
 import server.monitor.backend.shared.enums.SuccessCode;
@@ -23,11 +24,12 @@ public class ItemController {
         return new ResponseDto<>(
                 SuccessCode.RESPONSE_SUCCESSFUL, "Successfully fetched", itemService.getItemsByProduct(id));
     }
+    @ResponseStatus(HttpStatus.CREATED)
     @PostMapping
     public ResponseDto<Void> createItem(@RequestBody CreateItem body) {
         itemService.createItem(body);
         return new ResponseDto<>(
                 SuccessCode.RESPONSE_SUCCESSFUL, "Successfully created", null);
     }
-    public record CreateItem(String material, String description, String itemName){}
+    public record CreateItem(@NotBlank String material, String description, @NotBlank String itemName){}
 }

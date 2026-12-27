@@ -21,13 +21,21 @@ services:
       - "8180:8180"
     volumes:
       - ./keycloak:/opt/keycloak/data/import
+  redis:
+    image: redis:7
+    command: redis-server --appendonly yes
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
   backend:
     build: .
     restart: on-failure
-    depends_on: [postgres, keycloak]
+    depends_on: [postgres, keycloak, redis]
     ports:
       - "3001:3001"
     environment:
+      SPRING_DATA_REDIS_HOST: redis
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ServerMonitor
       SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_KEYCLOAK_ISSUERURI: http://keycloak:8180/realms/server-monitor
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI: http://keycloak:8180/realms/server-monitor

@@ -1,6 +1,5 @@
-package server.monitor.backend;
+package server.monitor.backend.unit;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.mockito.Mockito.doThrow;
@@ -19,6 +18,7 @@ import org.springframework.security.oauth2.client.registration.ClientRegistratio
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import server.monitor.backend.Printer;
 import server.monitor.backend.controllers.PlayerController;
 import server.monitor.backend.core.handler.exception.BusinessException;
 import server.monitor.backend.core.handler.exception.BusinessExceptionReason;
@@ -35,13 +35,13 @@ import java.util.UUID;
 
 
 @WebMvcTest(PlayerController.class)
-@Import({Printer.class, TaskService.class, SecurityConfig.class})
+@Import({Printer.class, SecurityConfig.class})
 class PlayerControllerTest {
 
     @MockitoBean
     private UserRepository userRepository;
 
-    @Autowired
+    @MockitoBean
     private TaskService taskManager;
 
     @MockitoBean
@@ -63,10 +63,6 @@ class PlayerControllerTest {
     KeycloakOidcUserService keycloakOidcUserService;
 
 
-    @BeforeEach
-    void resetTasks() {
-        taskManager.getTasks().keySet().forEach(taskManager::clear);
-    }
 
     @Test
     void acceptsPlayers() throws Exception {

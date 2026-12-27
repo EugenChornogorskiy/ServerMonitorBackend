@@ -1,24 +1,40 @@
 package server.monitor.backend.services;
 
 
+import org.springframework.data.redis.core.HashOperations;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import server.monitor.backend.controllers.TaskController;
 import server.monitor.backend.models.Task;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class TaskService {
-    private final Map<UUID, Task> tasks = new ConcurrentHashMap<>();
-    public void addTask(TaskController.TaskReceived taskReceived) {
+    private final StringRedisTemplate redis;
+    private final ObjectMapper mapper;
+
+    public TaskService(StringRedisTemplate redis, ObjectMapper mapper) {
+        this.redis = redis;
+        this.mapper = mapper;
+    }
+
+    public void addTask(TaskController.TaskReceived t) {
         UUID id = UUID.randomUUID();
-        tasks.put(id,new Task(taskReceived.type(),id, taskReceived.player_id(), taskReceived.arguments()));
+        Task task = new Task(t.type(), id, t.player_id(), t.arguments());
+        redis.opsForHash().put("tasks", id.toString(), mapper.writeValueAsString(task));
     }
-    public Map<UUID,Task> getTasks() {
-        return Map.copyOf(tasks);
+
+    public Map<UUID, Task> getTasks() {
+        HashOperations<String, String, String> hash = redis.opsForHash();
+        Map<UUID, Task> result = new HashMap<>();
+        hash.entries("tasks").forEach((id, json) ->
+                result.put(UUID.fromString(id), mapper.readValue(json, Task.class)));
+        return result;
     }
+
     public void clear(UUID id) {
-        tasks.remove(id);
+        redis.opsForHash().delete("tasks", id.toString());
     }
 }

@@ -28,15 +28,26 @@ public @interface TaskValidation {
         @Override
         public boolean isValid(TaskController.TaskReceived taskReceived, ConstraintValidatorContext context) {
             Map<String,String> arguments = taskReceived.arguments();
-            if (taskReceived.type() != Task.Type.GIVE ) {
+            if (taskReceived.type() != Task.Type.GIVE && taskReceived.type() != Task.Type.BAN) {
                 return true;
             }
-            if (arguments == null || !arguments.containsKey("itemName") || !arguments.containsKey("itemAmount")) {
-                context.disableDefaultConstraintViolation();
-                context.buildConstraintViolationWithTemplate(context.getDefaultConstraintMessageTemplate())
-                        .addPropertyNode("arguments")
-                        .addConstraintViolation();
-                return false;
+            if (taskReceived.type() == Task.Type.GIVE){
+                if (arguments == null || !arguments.containsKey("itemName") || !arguments.containsKey("itemAmount")) {
+                    context.disableDefaultConstraintViolation();
+                    context.buildConstraintViolationWithTemplate(context.getDefaultConstraintMessageTemplate())
+                            .addPropertyNode("arguments")
+                            .addConstraintViolation();
+                    return false;
+                }
+            }
+            if (taskReceived.type() == Task.Type.BAN){
+                if (arguments == null || !arguments.containsKey("banReason") || !arguments.containsKey("banDuration")) {
+                    context.disableDefaultConstraintViolation();
+                    context.buildConstraintViolationWithTemplate(context.getDefaultConstraintMessageTemplate())
+                            .addPropertyNode("arguments")
+                            .addConstraintViolation();
+                    return false;
+                }
             }
             return true;
         }

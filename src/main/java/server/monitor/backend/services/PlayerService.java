@@ -1,6 +1,7 @@
 package server.monitor.backend.services;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import server.monitor.backend.controllers.PlayerController;
@@ -9,10 +10,9 @@ import server.monitor.backend.core.handler.exception.BusinessExceptionReason;
 import server.monitor.backend.db.users.User;
 import server.monitor.backend.db.users.UserRepository;
 import server.monitor.backend.models.Player;
+import tools.jackson.databind.ObjectMapper;
 
 import java.time.Duration;
-import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -20,22 +20,24 @@ import java.util.List;
 public class PlayerService {
     private final UserRepository userRepository;
     private final Duration TTL;
-    private List<Player> players =new ArrayList<>();
-    private volatile Instant lastUpdate = Instant.EPOCH;
-    private boolean isAlive() {
-        return Duration.between(lastUpdate, Instant.now()).compareTo(TTL) < 0;
-    }
-    public PlayerService(UserRepository userRepository, @Value("${server-monitor.ttl}") int ttl) {
+    private final ObjectMapper mapper;
+    private final StringRedisTemplate redis;
+    public PlayerService(UserRepository userRepository, @Value("${server-monitor.ttl}") int ttl,
+                         StringRedisTemplate redis, ObjectMapper mapper) {
         this.userRepository = userRepository;
         this.TTL = Duration.ofSeconds(ttl);
+        this.mapper = mapper;
+        this.redis = redis;
     }
-    public List<Player> getPlayers() {
-        return isAlive() ?  List.copyOf(players) : List.of();
+    public void convert(PlayerController.SetPlayers body) {
+        String json = mapper.writeValueAsString(body.players().values());
+        redis.opsForValue().set("players", json, TTL);
     }
 
-    public void convert(PlayerController.SetPlayers body) {
-        players = List.copyOf(body.players().values());
-        lastUpdate = Instant.now();
+    public List<Player> getPlayers() {
+        String json = redis.opsForValue().get("players");
+        if (json == null) return List.of();
+        return List.of(mapper.readValue(json, Player[].class));
     }
     @Transactional
     public void authorizePlayer(PlayerController.AuthorizePlayer authorizePlayer) {

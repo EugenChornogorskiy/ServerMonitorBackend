@@ -1,4 +1,4 @@
-package server.monitor.backend;
+package server.monitor.backend.unit;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,6 +10,7 @@ import org.springframework.security.oauth2.client.registration.ClientRegistratio
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import server.monitor.backend.Printer;
 import server.monitor.backend.controllers.ProductController;
 import server.monitor.backend.db.items.Item;
 import server.monitor.backend.db.items.ItemRepository;
@@ -26,12 +27,10 @@ import server.monitor.backend.security.SecurityConfig;
 import server.monitor.backend.services.ProductService;
 import tools.jackson.databind.ObjectMapper;
 
-import java.time.Duration;
 import java.util.*;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
@@ -91,6 +90,15 @@ public class ProductControllerTest {
                 .andExpect(jsonPath("$.data", hasSize(1)));
     }
     @Test
+    void getProductById() throws Exception {
+        when(productRepository.findWithDetails(product.getId())).thenReturn(Optional.of(product));
+
+        mvc.perform(get("/product/" + product.getId())
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_PLAYER"))))
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk());
+    }
+    @Test
     void createProduct() throws Exception {
         Product product = new Product(1L,100L,"my product");
         when(productRepository.save(any(Product.class))).thenReturn(product);
@@ -104,12 +112,12 @@ public class ProductControllerTest {
                     "name": "Riven"
                 }
                 """;
-        mvc.perform(post("/product/create")
+        mvc.perform(post("/product")
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json))
                 .andExpect(status().isCreated())
-                .andExpect(header().string("Location", "/api/product/create/1"));
+                .andExpect(header().string("Location", "/api/product/1"));
         assertEquals(1,product.getItems().size());
         assertEquals(1,product.getPrivileges().size());
         assertEquals(100,product.getPrice());
@@ -128,7 +136,7 @@ public class ProductControllerTest {
                     "name": "Riven"
                 }
                 """;
-        mvc.perform(post("/product/create")
+        mvc.perform(post("/product")
                 .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json))
@@ -148,7 +156,7 @@ public class ProductControllerTest {
                     "name": "Riven"
                 }
                 """;
-        mvc.perform(post("/product/create")
+        mvc.perform(post("/product")
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))

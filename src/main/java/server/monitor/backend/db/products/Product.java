@@ -8,9 +8,7 @@ import server.monitor.backend.db.productItems.ProductItem;
 import server.monitor.backend.db.productPrivilege.ProductPrivilege;
 import server.monitor.backend.models.*;
 
-import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 import static jakarta.persistence.CascadeType.ALL;

@@ -25,7 +25,7 @@ public class TaskController {
     }
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping("/create")
-    public ResponseDto<Void> taskReceive(@Valid@RequestBody TaskReceived body) {
+    public ResponseDto<Void> taskReceive(@Valid @RequestBody TaskReceived body) {
         System.out.println("TASKS RECEIVED, players: " + body.toString());
         taskManager.addTask(body);
         printer.printPlayers();
