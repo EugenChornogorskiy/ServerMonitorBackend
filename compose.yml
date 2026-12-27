@@ -41,3 +41,4 @@ services:
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI: http://keycloak:8180/realms/server-monitor
 volumes:
   pgdata:
+  redisdata:
