@@ -1,4 +1,4 @@
-package server.monitor.backend.concorrent;
+package server.monitor.backend.concurrent;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
